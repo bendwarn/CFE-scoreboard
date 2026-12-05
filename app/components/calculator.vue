@@ -131,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import init, { calculate } from '../../calcu/pkg/calcu.js'
+import { calculate } from '../../calcu/pkg/calcu.js'
 
 const props = defineProps<{ initial: string; container: string }>()
 const emit = defineEmits<{
@@ -165,14 +165,10 @@ const pop = () => {
     result.value = result.value.slice(0, -1)
   }
 }
-const equal = async () => {
-  if (result.value + formula.value == '') {
-    emit('giveResult', '0')
-  } else {
-    await init()
-    result.value = calculate(result.value + formula.value)
-    emit('giveResult', result.value == '' ? '0' : result.value)
-  }
+const equal = () => {
+  const expression = result.value + formula.value
+  const value = expression ? calculate(expression) : ''
+  emit('giveResult', value || '0')
   close()
 }
 const clean = () => {

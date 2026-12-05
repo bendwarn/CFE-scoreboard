@@ -17,17 +17,17 @@ describe('calculator e2e', async () => {
     await page?.close()
   })
 
-  it('should compute hp with wasm in real browser flow', async () => {
-    await page.locator('.hp').first().click()
+  it.each(['online', 'offline'])('computes hp on first use while %s', async (mode) => {
+    if (mode === 'offline') await page.context().setOffline(true)
+    const hp = page.locator('.hp').first()
+    await hp.click()
     const dialog = page.locator('dialog[open]')
-    await dialog.waitFor({ state: 'visible' })
-
-    await dialog.getByText('-', { exact: true }).click()
-    await dialog.getByText('2', { exact: true }).click()
-    await dialog.getByText('=', { exact: true }).click()
+    await dialog.getByLabel('減號').click()
+    await dialog.getByLabel('數字 2').click()
+    await dialog.getByLabel('等於').click()
 
     await dialog.waitFor({ state: 'hidden' })
-    await page.getByText('248', { exact: true }).first().waitFor()
+    await hp.getByText('248', { exact: true }).waitFor()
   })
 
   it.each([

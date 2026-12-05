@@ -35,7 +35,18 @@ export default defineNuxtConfig({
     // Nuxt's dev/build check remains enabled; Vitest does not need another watcher.
     typeCheck: !process.env.VITEST,
   },
+  vite: {
+    build: {
+      // The generated wasm-bindgen fallback URL also points at this asset.
+      assetsInlineLimit: (filePath) => filePath.endsWith('/calcu/pkg/calcu_bg.wasm') ? true : undefined,
+    },
+  },
   pwa: {
+    generateSW: {
+      clientsClaim: true,
+      // Nuxt rewrites other HTML entries to extensionless URLs during precaching.
+      globPatterns: ['**/*.{js,css}', 'index.html'],
+    },
     manifest: {
       background_color: '#eae6d1',
       start_url: '/CFE-scoreboard/',

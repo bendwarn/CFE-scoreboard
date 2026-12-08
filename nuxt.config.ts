@@ -41,6 +41,8 @@ export default defineNuxtConfig({
   pwa: {
     generateSW: {
       clientsClaim: true,
+      // Let the next manual reload use an installed update even if other tabs stay open.
+      skipWaiting: true,
       // Nuxt rewrites other HTML entries to extensionless URLs during precaching.
       globPatterns: ['**/*.{js,css}', '_nuxt/**/*.{svg,wasm}', 'index.html', '32.ico', 'icon.png', 'pwa/*.png'],
     },

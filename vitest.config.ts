@@ -16,6 +16,9 @@ export default defineConfig({
           name: 'e2e',
           include: ['tests/e2e/**/*.{test,spec}.ts'],
           environment: 'node',
+          // Chromium startup and the first request to Nuxt can take longer on CI.
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
         },
       },
       await defineVitestProject({

@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, inject, onBeforeUnmount, onMounted } from 'vue'
-import App from '../app/app.vue'
+import GameScoreboard from '../app/components/GameScoreboard.vue'
 import { historyDragKey } from '../app/utils/history-drag'
 
 const listeners = new Map<string, (event: any) => void>()
@@ -34,11 +34,9 @@ describe('app undo/redo drag flow', () => {
     const hp = useHealth()
     const undoSpy = vi.spyOn(hp, 'undo')
     const redoSpy = vi.spyOn(hp, 'redo')
-    const wrapper = await mountSuspended(App, {
+    const wrapper = await mountSuspended(GameScoreboard, {
       global: {
         stubs: {
-          Title: true,
-          NuxtPwaManifest: true,
           Calculator: { template: '<dialog />' },
           Dashboard: DashboardStub,
           TheField: { template: '<div />' },

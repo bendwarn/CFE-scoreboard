@@ -23,10 +23,10 @@
         >
           <div v-show="shtrans[i]">{{ shtrans[i]?.toFixed() }}</div>
         </div>
-        <Spirits :pos="pos" :index="i" class="-mt-14" />
-        <StarPersonal :pos="pos" :index="i" />
+        <LazySpirits :pos="pos" :index="i" class="-mt-14" />
+        <LazyStarPersonal :pos="pos" :index="i" />
       </div>
-      <StarTeam :pos="pos" class="absolute bottom-20" />
+      <LazyStarTeam :pos="pos" class="absolute bottom-20" />
     </div>
     <div class="absolute z-20 flex-col" v-show="show" v-motion-roll-visible-bottom>
       <p>計算結果為 NaN</p>

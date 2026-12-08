@@ -1,10 +1,12 @@
-import VueDigitAnimation from 'vue-digit-animation'
-import { consola } from 'consola'
-
-export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.use(VueDigitAnimation)
-  nuxtApp.vueApp.config.errorHandler = (error) => {
-    console.log(error)
-    consola.log(error)
-  }
+export default defineNuxtPlugin({
+  name: 'scoreboard-animation',
+  parallel: true,
+  async setup({ vueApp }) {
+    const [{ default: VueDigitAnimation }, { MotionPlugin }] = await Promise.all([
+      import('vue-digit-animation'),
+      import('@vueuse/motion'),
+    ])
+    vueApp.use(VueDigitAnimation)
+    vueApp.use(MotionPlugin)
+  },
 })

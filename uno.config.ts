@@ -7,6 +7,9 @@ import {
 } from 'unocss'
 
 export default defineConfig({
+  content: {
+    filesystem: ['app/**/*.{vue,ts}'],
+  },
   shortcuts: [
     // ...
   ],

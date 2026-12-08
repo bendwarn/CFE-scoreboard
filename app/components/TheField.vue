@@ -1,7 +1,7 @@
 <template>
   <div
     class="field z-0 h-16 w-16 touch-none rounded-xl border-2 border-black text-5xl shadow-xl transition duration-500"
-    :class="[bg, fborder]"
+    :class="bg"
     ref="fieldref"
   >
     <div class="h-full w-full" :class="text" @click="clickIcon">
@@ -44,7 +44,6 @@ const fontmap = [
 ]
 const fieldref = ref()
 const registerHistoryDrag = inject(historyDragKey, () => {})
-const fborder = ref('')
 const field = useField()
 const [show, toggle] = useToggle()
 const throttleToggle = useThrottleFn(toggle, 50, false)
@@ -77,30 +76,7 @@ const assignField = (i: element) => {
   throttleToggle()
 }
 onMounted(() => {
-  const target = interact(unrefElement(fieldref))
-    .draggable(true)
-    .dropzone({
-      accept: '.gear',
-      ondropactivate() {
-        fborder.value = 'border-dashed !border-4'
-      },
-      ondropdeactivate() {
-        fborder.value = ''
-      },
-      ondragenter({ relatedTarget }) {
-        relatedTarget.firstElementChild.classList.add('icon-rotating-gear')
-        relatedTarget.firstElementChild.classList.remove('icon-gear')
-      },
-      ondragleave({ relatedTarget }) {
-        relatedTarget.firstElementChild.classList.remove('icon-rotating-gear')
-        relatedTarget.firstElementChild.classList.add('icon-gear')
-      },
-      ondrop({ relatedTarget }) {
-        relatedTarget.firstElementChild.classList.remove('icon-rotating-gear')
-        relatedTarget.firstElementChild.classList.add('icon-gear')
-        allreset()
-      },
-    })
+  const target = interact(unrefElement(fieldref)).draggable(true)
   registerHistoryDrag(target)
 })
 onBeforeUnmount(() => {

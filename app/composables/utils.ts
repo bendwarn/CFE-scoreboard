@@ -4,10 +4,13 @@ export enum countChange {
   increase,
 }
 
-export const allreset = () => {
-  useHealth().reset()
-  useShield().reset()
-  useStar().reset()
-  useField().reset()
-  useSpirit().reset()
+const positionStores = () => [useHealth(), useShield(), useStar(), useField(), useSpirit()]
+
+export function allreset() {
+  positionStores().forEach((store) => store.resetState())
+}
+
+export function clearAllHistory() {
+  usePeople().clearHistory()
+  positionStores().forEach((store) => store.clearHistory())
 }

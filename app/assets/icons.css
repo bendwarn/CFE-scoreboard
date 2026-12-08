@@ -17,11 +17,3 @@
 .icon-dragon { --icon: url('./icons/dragon.svg'); }
 .icon-gear { --icon: url('./icons/gear.svg'); }
 .icon-star { --icon: url('./icons/star.svg'); }
-.icon-rotating-gear {
-  --icon: url('./icons/rotating-gear.svg');
-  animation: icon-rotate 10s linear infinite;
-}
-
-@keyframes icon-rotate {
-  to { transform: rotate(360deg); }
-}

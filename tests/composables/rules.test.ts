@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { element, usePeople, useSpirit, useStar } from '../../app/composables/rules'
+import { element, usePeople, useShield, useSpirit, useStar } from '../../app/composables/rules'
 import type { opponent } from '../../app/composables/rules'
 
 describe('rules stores', () => {
@@ -55,5 +55,28 @@ describe('rules stores', () => {
     spirit.enemy[1]!.point--
     expect(spirit.enemy[0]!.point).toBe(6)
     expect(spirit.enemy[1]!.point).toBe(0)
+  })
+
+  it('replays older positions using the current team size', async () => {
+    const shield = useShield()
+    const star = useStar()
+    const spirit = useSpirit()
+    shield.reset()
+    shield.enemy[0] = 25
+    star.toggle('enemy' as opponent, 1, element.fire)
+    spirit.enemy[0]!.point = 3
+    await nextTick()
+
+    usePeople().count = 3
+    allreset()
+    shield.undo()
+    star.undo()
+    spirit.undo()
+
+    expect(shield.enemy).toMatchObject({ 0: 25, 1: 0, 2: 0 })
+    expect(star.enemy.summoned).toHaveLength(3)
+    expect(star.enemy.summoned[1]![element.fire]).toBe(true)
+    expect(star.enemy.summoned[2]).toEqual([false, false, false, false, false])
+    expect(spirit.enemy.map(({ point }) => point)).toEqual([3, 0, 0])
   })
 })

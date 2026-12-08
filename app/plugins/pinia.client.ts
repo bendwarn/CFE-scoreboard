@@ -1,5 +1,4 @@
 import type { PiniaPluginContext, Pinia } from 'pinia'
-import { parse, stringify } from 'flatted'
 
 declare module 'pinia' {
   export interface PiniaCustomProperties {
@@ -8,10 +7,12 @@ declare module 'pinia' {
     redo: () => void
     undo: () => void
     reset: () => void
+    resetState: () => void
+    clearHistory: () => void
   }
 }
 
-function piniaLocal({ store }: PiniaPluginContext) {
+function piniaLocal({ store }: PiniaPluginContext, { parse, stringify }: typeof import('flatted')) {
   const safeParse = <T>(text: string, fallback: T): T => {
     try {
       return parse(text) as T
@@ -61,16 +62,10 @@ function piniaLocal({ store }: PiniaPluginContext) {
           ? depositObj.redoStack
           : []
 
-      function _createHistoryRecord() {
-        return markRaw({
-          snapshot: stringify(source),
-          timestamp: Date.now(),
-        })
-      }
       history.batch((cancel) => {
         cancel()
         store.parse(source)
-        history.last.value = _createHistoryRecord()
+        history.last.value = markRaw({ snapshot: stringify(store.$state), timestamp: Date.now() })
         history.undoStack.value = undoStack
         history.redoStack.value = redoStack
       })
@@ -84,15 +79,31 @@ function piniaLocal({ store }: PiniaPluginContext) {
     redo,
     undo,
     reset() {
+      history.batch(() => store.$reset())
+      history.clear()
+    },
+    resetState() {
+      const before = stringify(store.$state)
+      if (history.last.value.snapshot !== before) history.commit()
       history.batch((cancel) => {
-        cancel()
         store.$reset()
-        history.clear()
+        if (stringify(store.$state) === before) cancel()
       })
+    },
+    clearHistory() {
+      history.commit()
+      history.clear()
     },
   }
 }
 
-export default defineNuxtPlugin(({ $pinia }) => {
-  ;($pinia as Pinia).use(piniaLocal)
+export default defineNuxtPlugin({
+  name: 'scoreboard-storage',
+  dependsOn: ['pinia'],
+  parallel: true,
+  async setup({ $pinia }) {
+    const serializer = await import('flatted')
+    const pinia = $pinia as Pinia
+    pinia.use((context) => piniaLocal(context, serializer))
+  },
 })

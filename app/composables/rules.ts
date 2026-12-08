@@ -30,9 +30,11 @@ interface spiritRecord {
   point: Ref<number>
 }
 
+export const peopleLimits = Object.freeze({ min: 1, max: 10 })
+
 export const usePeople = defineStore('people', {
   state: () => {
-    return { count: useClamp(2, 1, 10) }
+    return { count: useClamp(2, peopleLimits.min, peopleLimits.max) }
   },
   actions: {
     parse(lsValue: any) {
@@ -77,23 +79,26 @@ export const useShield = defineStore('shield', {
   actions: {
     parse(lsValue: any) {
       each(this.enemy, (_, i) => {
-        this.enemy[+i] = lsValue.enemy[i]
+        this.enemy[+i] = lsValue.enemy?.[i] ?? 0
       })
       each(this.friend, (_, i) => {
-        this.friend[+i] = lsValue.friend[i]
+        this.friend[+i] = lsValue.friend?.[i] ?? 0
       })
     },
   },
 })
 
+const starSlots = (count: number, saved: boolean[][] = []) =>
+  Array.from({ length: count }, (_, i) => saved[i] ?? times(5, constant(false)))
+
 export const useStar = defineStore('star', {
   state: () => {
     const people = usePeople()
     const enemy: starRecord = {
-      summoned: Array.from({ length: people.count }, () => times(5, constant(false))),
+      summoned: starSlots(people.count),
     }
     const friend: starRecord = {
-      summoned: Array.from({ length: people.count }, () => times(5, constant(false))),
+      summoned: starSlots(people.count),
     }
     return { enemy, friend }
   },
@@ -108,10 +113,11 @@ export const useStar = defineStore('star', {
       }
     },
     parse(lsValue: any) {
+      const { count } = usePeople()
       this.enemy.type = lsValue.enemy.type
-      this.enemy.summoned = lsValue.enemy.summoned
+      this.enemy.summoned = starSlots(count, lsValue.enemy.summoned)
       this.friend.type = lsValue.friend.type
-      this.friend.summoned = lsValue.friend.summoned
+      this.friend.summoned = starSlots(count, lsValue.friend.summoned)
     },
   },
 })
@@ -142,15 +148,13 @@ export const useSpirit = defineStore('spirit', {
   },
   actions: {
     parse(lsValue: any) {
-      this.enemy.forEach(
-        (v, i) => ((v.type = lsValue.enemy[i].type), (v.point = lsValue.enemy[i].point)),
-      )
-      this.friend.forEach(
-        (v, i) => (
-          (v.type = lsValue.friend[i].type),
-          (v.point = lsValue.friend[i].point)
-        ),
-      )
+      for (const pos of ['enemy', 'friend'] as const) {
+        this[pos].forEach((spirit, i) => {
+          const saved = lsValue[pos]?.[i]
+          spirit.type = saved?.type ?? element.metal
+          spirit.point = saved?.point ?? 0
+        })
+      }
     },
   },
 })

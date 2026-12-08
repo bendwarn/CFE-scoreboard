@@ -42,6 +42,48 @@ describe('pinia history plugin', () => {
     expect(people.canRedo).toBe(false)
   })
 
+  it('keeps earlier edits and records initialization as an undoable step', async () => {
+    const health = useHealth()
+    health.reset()
+    health.enemy = 235
+    await nextTick()
+    health.enemy = 210
+
+    allreset()
+    await nextTick()
+    expect(health.enemy).toBe(250)
+    health.undo()
+    expect(health.enemy).toBe(210)
+    health.undo()
+    expect(health.enemy).toBe(235)
+    health.redo()
+    health.redo()
+    expect(health.enemy).toBe(250)
+  })
+
+  it('clears a pending edit from history and keeps it as the current state', async () => {
+    const people = usePeople()
+    people.count = 3
+    await nextTick()
+    people.count = 4
+    people.clearHistory()
+    await nextTick()
+
+    expect(people.count).toBe(4)
+    expect(people.canUndo).toBe(false)
+    expect(people.canRedo).toBe(false)
+    expect(parse(localStorage.getItem('people')!)).toMatchObject({
+      source: { count: 4 },
+      undoStack: [],
+      redoStack: [],
+    })
+
+    people.count = 5
+    await nextTick()
+    people.undo()
+    expect(people.count).toBe(4)
+  })
+
   it('should persist history payload to localStorage', async () => {
     const people = usePeople()
     people.count++

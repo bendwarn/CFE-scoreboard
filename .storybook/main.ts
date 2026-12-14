@@ -4,7 +4,6 @@ import type { Stats } from 'node:fs'
 const config: StorybookConfig = {
   stories: ['../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
   addons: ['@storybook/addon-vitest'],
-  features: { experimentalDocgenServer: true },
   framework: {
     name: '@storybook-vue/nuxt',
     options: {},

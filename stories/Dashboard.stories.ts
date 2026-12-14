@@ -24,9 +24,18 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+// Nuxt's Suspense boundary waits for Dashboard's lazy child components.
+function waitForDashboardElement(canvasElement: HTMLElement, selector: string) {
+  return waitFor(() => {
+    const element = canvasElement.querySelector<HTMLElement>(selector)
+    if (!element) throw new Error(`Dashboard has not mounted ${selector}`)
+    return element
+  }, { timeout: 10_000 })
+}
+
 export const HealthProgress: Story = {
   play: async ({ canvasElement, args }) => {
-    const hp = canvasElement.querySelector<HTMLElement>('.hp')!
+    const hp = await waitForDashboardElement(canvasElement, '.hp')
     const fill = hp.querySelector<HTMLElement>('.hp-fill')!
     const widths: number[] = []
     const observer = new MutationObserver(() => widths.push(parseFloat(fill.style.width)))
@@ -52,7 +61,7 @@ export const HealthProgress: Story = {
 export const InvalidHealthResult: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvasElement.querySelector('.hp')!)
+    await userEvent.click(await waitForDashboardElement(canvasElement, '.hp'))
     await expect(args.onReqCal).toHaveBeenCalledWith(250, 'hp', expect.any(Function))
     const handler = args.onReqCal.mock.calls[0]![2]
     handler('abc')
@@ -62,7 +71,7 @@ export const InvalidHealthResult: Story = {
 
 export const UpdateShield: Story = {
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(canvasElement.querySelector('.shield')!)
+    await userEvent.click(await waitForDashboardElement(canvasElement, '.shield'))
     await expect(args.onReqCal).toHaveBeenCalledWith(0, 'sp', expect.any(Function))
     const handler = args.onReqCal.mock.calls[0]![2]
     handler('77')

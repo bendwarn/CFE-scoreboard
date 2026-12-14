@@ -6,9 +6,11 @@
 bun run playwright install chromium
 ```
 
-使用 `bun run sb` 開啟 Storybook，或使用 `bun run test:storybook` 在 Chromium 中執行 stories 的互動測試。`bun run build-storybook` 可產生靜態 Storybook。Nuxt 開發伺服器也會自動啟動 Storybook，預設位於 `http://localhost:6006`。
+使用 `bun run dev` 時，請開啟 [Nuxt 內建的 Storybook](http://localhost:3000/_storybook/)。這個路徑不含網站的 `/CFE-scoreboard/` 前綴。也可以用 `bun run sb` 獨立啟動 [Storybook](http://127.0.0.1:6006/)。Storybook 11 預設不會自動開啟瀏覽器。
 
-Storybook 包含各個元件及完整記分板，可透過工具列的 Viewport 選擇手機、平板或桌面尺寸。Stories 會重設 Storybook 網址下的記分板資料，確保展示狀態一致。
+使用 `bun run test:storybook` 在 Chromium 中執行 stories 的互動測試，或用 `bun run build-storybook` 產生靜態 Storybook。
+
+Storybook 包含各個元件及完整記分板，可透過工具列的 Viewport 選擇手機、平板或桌面尺寸。每個 story 都會重設記分板狀態，操作與復原紀錄只保留在記憶體中，不會讀寫網站儲存的對局。
 
 規則、狀態管理與端對端測試保留在 Vitest。執行完整測試前，先在另一個終端機啟動 `bun run dev`，再執行 `bun run vt`；完整測試包含 Storybook stories，端對端測試需要 `http://localhost:3000/CFE-scoreboard/`。
 

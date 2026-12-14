@@ -12,7 +12,11 @@ declare module 'pinia' {
   }
 }
 
-function piniaLocal({ store }: PiniaPluginContext, { parse, stringify }: typeof import('flatted')) {
+function piniaLocal(
+  { store }: PiniaPluginContext,
+  { parse, stringify }: typeof import('flatted'),
+  persist: boolean,
+) {
   const safeParse = <T>(text: string, fallback: T): T => {
     try {
       return parse(text) as T
@@ -35,43 +39,45 @@ function piniaLocal({ store }: PiniaPluginContext, { parse, stringify }: typeof 
       return store.$state
     },
   })
-  useLocalStorage(store.$id, reactivePick(history, 'source', 'undoStack', 'redoStack'), {
-    serializer: {
-      read: (text) => safeParse(text, {}),
-      write: stringify,
-    },
-    mergeDefaults(depositObj, rawInit) {
-      if (!depositObj || typeof depositObj !== 'object') {
+  if (persist) {
+    useLocalStorage(store.$id, reactivePick(history, 'source', 'undoStack', 'redoStack'), {
+      serializer: {
+        read: (text) => safeParse(text, {}),
+        write: stringify,
+      },
+      mergeDefaults(depositObj, rawInit) {
+        if (!depositObj || typeof depositObj !== 'object') {
+          return rawInit
+        }
+
+        const source =
+          'source' in depositObj && depositObj.source && typeof depositObj.source === 'object'
+            ? depositObj.source
+            : null
+        if (!source) {
+          return rawInit
+        }
+
+        const undoStack =
+          'undoStack' in depositObj && Array.isArray(depositObj.undoStack)
+            ? depositObj.undoStack
+            : []
+        const redoStack =
+          'redoStack' in depositObj && Array.isArray(depositObj.redoStack)
+            ? depositObj.redoStack
+            : []
+
+        history.batch((cancel) => {
+          cancel()
+          store.parse(source)
+          history.last.value = markRaw({ snapshot: stringify(store.$state), timestamp: Date.now() })
+          history.undoStack.value = undoStack
+          history.redoStack.value = redoStack
+        })
         return rawInit
-      }
-
-      const source =
-        'source' in depositObj && depositObj.source && typeof depositObj.source === 'object'
-          ? depositObj.source
-          : null
-      if (!source) {
-        return rawInit
-      }
-
-      const undoStack =
-        'undoStack' in depositObj && Array.isArray(depositObj.undoStack)
-          ? depositObj.undoStack
-          : []
-      const redoStack =
-        'redoStack' in depositObj && Array.isArray(depositObj.redoStack)
-          ? depositObj.redoStack
-          : []
-
-      history.batch((cancel) => {
-        cancel()
-        store.parse(source)
-        history.last.value = markRaw({ snapshot: stringify(store.$state), timestamp: Date.now() })
-        history.undoStack.value = undoStack
-        history.redoStack.value = redoStack
-      })
-      return rawInit
-    },
-  })
+      },
+    })
+  }
   const { canRedo, canUndo, redo, undo } = history
   return {
     canRedo,
@@ -101,9 +107,9 @@ export default defineNuxtPlugin({
   name: 'scoreboard-storage',
   dependsOn: ['pinia'],
   parallel: true,
-  async setup({ $pinia }) {
+  async setup({ $pinia, $config }) {
     const serializer = await import('flatted')
     const pinia = $pinia as Pinia
-    pinia.use((context) => piniaLocal(context, serializer))
+    pinia.use((context) => piniaLocal(context, serializer, $config.public.persistScoreboard))
   },
 })

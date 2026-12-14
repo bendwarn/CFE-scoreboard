@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getBrowser, setup, url } from '@nuxt/test-utils/e2e'
+import { stringify } from 'flatted'
 import type { Request } from 'playwright-core'
 
 const isWasmUrl = (value: URL) => value.pathname.endsWith('.wasm')
@@ -34,6 +35,22 @@ describe('scoreboard startup', async () => {
       await page.getByRole('button', { name: '對戰設定' }).waitFor()
     } finally {
       wasm.resolve(undefined)
+      await page.close()
+    }
+  })
+
+  it('opens the Dashboard story on the same origin without changing the saved game', async () => {
+    const page = await (await getBrowser()).newPage()
+    const saved = stringify({ source: { enemy: 180, friend: 210 } })
+    try {
+      await page.addInitScript((value) => localStorage.setItem('health', value), saved)
+      await page.goto(
+        url('/_storybook/iframe.html?id=scoreboard-dashboard--health-progress&viewMode=story'),
+        { waitUntil: 'commit' },
+      )
+      await page.locator('.hp').getByText('125', { exact: true }).waitFor()
+      expect(await page.evaluate(() => localStorage.getItem('health'))).toBe(saved)
+    } finally {
       await page.close()
     }
   })

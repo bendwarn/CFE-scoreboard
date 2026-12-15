@@ -61,8 +61,8 @@ export default defineNuxtConfig({
     '@nuxtjs/storybook',
   ],
   typescript: {
-    // Nuxt's dev/build check remains enabled; Vitest does not need another watcher.
     typeCheck: !process.env.VITEST,
+    tsConfig: { include: ['../tests/e2e/**/*.ts', './types/modules.d.ts'] },
   },
   // UnoCSS scans the app in test mode without starting its own file watcher.
   vite: process.env.VITEST ? { mode: 'test' } : {},

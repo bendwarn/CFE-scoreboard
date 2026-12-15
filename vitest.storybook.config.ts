@@ -12,6 +12,7 @@ export default defineConfig({
   ],
   test: {
     name: 'storybook',
+    sequence: { groupOrder: 1 },
     browser: {
       enabled: true,
       provider: playwright(),

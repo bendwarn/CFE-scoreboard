@@ -1,8 +1,6 @@
 # Icon attribution
 
-The SVGs in `app/assets/icons` are extracted from the following icon sets.
-They are used as CSS masks. The EOS rotating gear's embedded animation was
-removed and replaced with a CSS animation.
+The EOS rotating gear's embedded animation was removed and replaced with a CSS animation.
 
 - `circle-minus.svg`, `circle-plus.svg`: [Akar Icons](https://github.com/artcoholic/akar-icons) by Arturo Wibawa, [MIT](akar-icons.txt).
 - `ghost.svg`: [IconPark](https://github.com/bytedance/IconPark) by ByteDance, [Apache-2.0](iconpark.txt).

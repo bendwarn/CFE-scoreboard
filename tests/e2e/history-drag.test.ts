@@ -1,24 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createPage, setup } from '@nuxt/test-utils/e2e'
-import type { Page } from 'playwright-core'
+import { describe, expect, it } from 'vitest'
+import { openScoreboard } from './scoreboard'
 
-describe('history drag', async () => {
-  await setup({ host: 'http://localhost:3000', build: false, server: false })
-
-  let page: Page
-  beforeEach(async () => {
-    page = await createPage('/CFE-scoreboard/')
-    await page.setViewportSize({ width: 1000, height: 800 })
-  })
-  afterEach(async () => {
-    await page?.close()
-  })
-
+describe('history drag', () => {
   it('keeps undo and redo outside the screen, even over another HP dropzone', async () => {
+    const page = await openScoreboard()
+    await page.setViewportSize({ width: 1000, height: 800 })
     const hp = page.locator('.hp').last()
     const otherHp = page.locator('.hp').first()
     const health = () => page.evaluate(() => {
       const state = window.useNuxtApp!().$pinia.state.value.health
+      if (!state) throw new Error('Health store is missing')
       return { enemy: state.enemy, friend: state.friend }
     })
     await otherHp.click()

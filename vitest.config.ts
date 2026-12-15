@@ -14,6 +14,7 @@ export default defineConfig({
       {
         test: {
           name: 'e2e',
+          globalSetup: ['./tests/e2e/server.ts'],
           include: ['tests/e2e/**/*.{test,spec}.ts'],
           environment: 'node',
           // Chromium startup and the first request to Nuxt can take longer on CI.

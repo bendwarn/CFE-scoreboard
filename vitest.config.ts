@@ -14,6 +14,8 @@ export default defineConfig({
       {
         test: {
           name: 'e2e',
+          testTimeout: 30_000,
+          globalSetup: ['./tests/e2e/server.ts'],
           include: ['tests/e2e/**/*.{test,spec}.ts'],
           environment: 'node',
         },

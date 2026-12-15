@@ -51,28 +51,7 @@ jobs:
         run: bun run playwright install --with-deps chromium
 
       - name: Run tests
-        run: |
-          bun run dev > "$RUNNER_TEMP/nuxt-dev.log" 2>&1 &
-          dev_pid=$!
-          trap 'kill "$dev_pid" 2>/dev/null || true' EXIT
-
-          for attempt in {1..120}; do
-            if grep -q 'Ready in' "$RUNNER_TEMP/nuxt-dev.log"; then
-              break
-            fi
-            if ! kill -0 "$dev_pid" 2>/dev/null; then
-              cat "$RUNNER_TEMP/nuxt-dev.log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if ! grep -q 'Ready in' "$RUNNER_TEMP/nuxt-dev.log"; then
-            cat "$RUNNER_TEMP/nuxt-dev.log"
-            exit 1
-          fi
-
-          bun run vt
+        run: bun run vt
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

@@ -32,8 +32,8 @@ export default defineNuxtConfig({
     '@nuxtjs/storybook',
   ],
   typescript: {
-    // Nuxt's dev/build check remains enabled; Vitest does not need another watcher.
     typeCheck: !process.env.VITEST,
+    tsConfig: { include: ['../tests/e2e/**/*.ts', './types/modules.d.ts'] },
   },
   pwa: {
     manifest: {

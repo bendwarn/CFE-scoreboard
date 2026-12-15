@@ -34,7 +34,6 @@
     "@vueuse/nuxt": "^15.1.0",
     "eslint": "^10.17.0",
     "flatted": "^3.6.1",
-    "h3": "^1.15.11",
     "happy-dom": "^21.0.4",
     "interactjs": "^1.10.29",
     "lodash-es": "^4.18.1",

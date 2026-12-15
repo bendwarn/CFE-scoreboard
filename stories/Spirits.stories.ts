@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import preview from '../.storybook/preview'
 import { expect, userEvent, waitFor } from 'storybook/test'
 import Spirits from '../app/components/Spirits.vue'
 import { element, opponent, useSpirit } from '../app/composables/rules'
 import { resetScoreboard } from './support/reset'
 import { expectMenuTransition } from './support/menu-transition'
 
-const meta = {
+const meta = preview.meta({
   title: 'Scoreboard/Spirits',
   component: Spirits,
   args: { pos: opponent.friend, index: 0 },
@@ -18,11 +18,10 @@ const meta = {
     },
     template: '<div style="width: min(280px, 80vw); padding: 70px 0"><Spirits v-bind="args" /></div>',
   }),
-} satisfies Meta<typeof Spirits>
-export default meta
-type Story = StoryObj<typeof meta>
-export const Empty: Story = {}
-export const Active: Story = {
+})
+
+export const Empty = meta.story()
+export const Active = meta.story({
   render: (args) => ({
     components: { Spirits },
     setup() {
@@ -33,16 +32,16 @@ export const Active: Story = {
     },
     template: '<div style="width: min(280px, 80vw); padding: 70px 0"><Spirits v-bind="args" /></div>',
   }),
-}
+})
 
-export const MenuTransition: Story = {
+export const MenuTransition = meta.story({
   play: async ({ canvasElement }) => {
     const icons = canvasElement.querySelectorAll('.spirit .icon-ghost')
     await expectMenuTransition(icons[0]!, icons[1]!.parentElement!)
   },
-}
+})
 
-export const MenuFollowsSpirit: Story = {
+export const MenuFollowsSpirit = meta.story({
   play: async ({ canvasElement }) => {
     const icons = canvasElement.querySelectorAll<HTMLElement>('.spirit .icon-ghost')
     const trigger = icons[0]!
@@ -70,4 +69,4 @@ export const MenuFollowsSpirit: Story = {
     await expect(useSpirit()[opponent.friend][0]!.point).toBe(2)
     await waitFor(() => expect(option).not.toBeVisible())
   },
-}
+})

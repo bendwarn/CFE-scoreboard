@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import preview from '../.storybook/preview'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import Calculator from '../app/components/calculator.vue'
 import { onMounted, ref } from 'vue'
 
-const meta = {
+const meta = preview.meta({
   title: 'Scoreboard/Calculator',
   component: Calculator,
   args: { initial: '250', container: 'hp', onGiveResult: fn() },
@@ -17,12 +17,11 @@ const meta = {
     },
     template: '<button type="button" @click="open">開啟計算機</button><Calculator ref="calculator" v-bind="args" />',
   }),
-} satisfies Meta<typeof Calculator>
-export default meta
-type Story = StoryObj<typeof meta>
-export const Health: Story = {}
-export const Shield: Story = { args: { initial: '50', container: 'sp' } }
-export const Calculate: Story = {
+})
+
+export const Health = meta.story()
+export const Shield = meta.story({ args: { initial: '50', container: 'sp' } })
+export const Calculate = meta.story({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByLabelText('減號'))
@@ -30,4 +29,4 @@ export const Calculate: Story = {
     await userEvent.click(canvas.getByLabelText('等於'))
     await waitFor(() => expect(args.onGiveResult).toHaveBeenCalledWith('248'))
   },
-}
+})

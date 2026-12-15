@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import preview from '../.storybook/preview'
 import { expect, userEvent } from 'storybook/test'
 import TheField from '../app/components/TheField.vue'
 import { element, useField } from '../app/composables/rules'
 import { resetScoreboard } from './support/reset'
 import { expectMenuTransition } from './support/menu-transition'
 
-const meta = {
+const meta = preview.meta({
   title: 'Scoreboard/TheField',
   component: TheField,
   parameters: { layout: 'centered' },
@@ -14,11 +14,10 @@ const meta = {
     setup() { resetScoreboard() },
     template: '<div style="padding: 80px"><TheField /></div>',
   }),
-} satisfies Meta<typeof TheField>
-export default meta
-type Story = StoryObj<typeof meta>
-export const Empty: Story = {}
-export const Water: Story = {
+})
+
+export const Empty = meta.story()
+export const Water = meta.story({
   render: () => ({
     components: { TheField },
     setup() {
@@ -31,12 +30,12 @@ export const Water: Story = {
     await userEvent.click(canvasElement.querySelector('.field > div')!)
     await expect(useField().field).toBeNull()
   },
-}
+})
 
-export const MenuTransition: Story = {
+export const MenuTransition = meta.story({
   play: async ({ canvasElement }) => {
     const trigger = canvasElement.querySelector('.field > div')!
     const option = canvasElement.querySelector('.field .icon-tiger')!.parentElement!
     await expectMenuTransition(trigger, option)
   },
-}
+})

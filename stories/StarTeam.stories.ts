@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import preview from '../.storybook/preview'
 import StarTeam from '../app/components/StarTeam.vue'
 import { element, opponent, useStar } from '../app/composables/rules'
 import { resetScoreboard } from './support/reset'
 
-const meta = {
+const meta = preview.meta({
   title: 'Scoreboard/StarTeam',
   component: StarTeam,
   args: { pos: opponent.friend },
@@ -16,11 +16,10 @@ const meta = {
     },
     template: '<StarTeam v-bind="args" />',
   }),
-} satisfies Meta<typeof StarTeam>
-export default meta
-type Story = StoryObj<typeof meta>
-export const Empty: Story = {}
-export const Fire: Story = {
+})
+
+export const Empty = meta.story()
+export const Fire = meta.story({
   render: (args) => ({
     components: { StarTeam },
     setup() {
@@ -30,4 +29,4 @@ export const Fire: Story = {
     },
     template: '<StarTeam v-bind="args" />',
   }),
-}
+})

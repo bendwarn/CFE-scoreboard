@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../.storybook/preview'
+import { expect, fn, mocked, userEvent, waitFor, within } from 'storybook/test'
 import Dashboard from '../app/components/Dashboard.vue'
 import { opponent, useShield } from '../app/composables/rules'
 import { resetScoreboard } from './support/reset'
 
-const meta = {
+const meta = preview.meta({
   title: 'Scoreboard/Dashboard',
   component: Dashboard,
   args: {
@@ -19,10 +19,7 @@ const meta = {
     },
     template: '<Dashboard v-bind="args" style="width: min(400px, 100%); height: min(600px, 80vh)" />',
   }),
-} satisfies Meta<typeof Dashboard>
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 // Nuxt's Suspense boundary waits for Dashboard's lazy child components.
 function waitForDashboardElement(canvasElement: HTMLElement, selector: string) {
@@ -33,7 +30,7 @@ function waitForDashboardElement(canvasElement: HTMLElement, selector: string) {
   }, { timeout: 10_000 })
 }
 
-export const HealthProgress: Story = {
+export const HealthProgress = meta.story({
   play: async ({ canvasElement, args }) => {
     const hp = await waitForDashboardElement(canvasElement, '.hp')
     const fill = hp.querySelector<HTMLElement>('.hp-fill')!
@@ -45,7 +42,7 @@ export const HealthProgress: Story = {
       await expect(parseFloat(fill.style.width)).toBeCloseTo(100, 1)
       await userEvent.click(hp)
       await expect(args.onReqCal).toHaveBeenCalledWith(250, 'hp', expect.any(Function))
-      args.onReqCal.mock.calls[0]![2]('125')
+      mocked(args.onReqCal).mock.calls[0]![2]('125')
 
       await waitFor(() => expect(parseFloat(fill.style.width)).toBeCloseTo(50, 1), {
         timeout: 15_000,
@@ -56,25 +53,25 @@ export const HealthProgress: Story = {
       observer.disconnect()
     }
   },
-}
+})
 
-export const InvalidHealthResult: Story = {
+export const InvalidHealthResult = meta.story({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
     await userEvent.click(await waitForDashboardElement(canvasElement, '.hp'))
     await expect(args.onReqCal).toHaveBeenCalledWith(250, 'hp', expect.any(Function))
-    const handler = args.onReqCal.mock.calls[0]![2]
+    const handler = mocked(args.onReqCal).mock.calls[0]![2]
     handler('abc')
     await waitFor(() => expect(canvas.getByText('計算結果為 NaN')).toBeVisible())
   },
-}
+})
 
-export const UpdateShield: Story = {
+export const UpdateShield = meta.story({
   play: async ({ canvasElement, args }) => {
     await userEvent.click(await waitForDashboardElement(canvasElement, '.shield'))
     await expect(args.onReqCal).toHaveBeenCalledWith(0, 'sp', expect.any(Function))
-    const handler = args.onReqCal.mock.calls[0]![2]
+    const handler = mocked(args.onReqCal).mock.calls[0]![2]
     handler('77')
     await waitFor(() => expect(useShield().enemy[0]).toBe(77))
   },
-}
+})

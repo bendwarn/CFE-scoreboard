@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import preview from '../.storybook/preview'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import Gear from '../app/components/Gear.vue'
 import { useHealth, usePeople } from '../app/composables/rules'
 import { resetScoreboard } from './support/reset'
 
-const meta = {
+const meta = preview.meta({
   title: 'Scoreboard/Gear',
   component: Gear,
   parameters: { layout: 'centered' },
@@ -13,11 +13,9 @@ const meta = {
     setup() { resetScoreboard() },
     template: '<Gear />',
   }),
-} satisfies Meta<typeof Gear>
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const settings = canvas.getByRole('button', { name: '對戰設定' })
@@ -55,4 +53,4 @@ export const Default: Story = {
     await expect(health.canUndo).toBe(false)
     await expect(health.canRedo).toBe(false)
   },
-}
+})

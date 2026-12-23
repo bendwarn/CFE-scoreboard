@@ -29,7 +29,7 @@ const pwa = definePwaConfig({
 export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/icons.css'],
-  runtimeConfig: { public: { persistScoreboard: true } },
+  runtimeConfig: { public: { persistScoreboard: true, buildVersion: process.env.BUILD_VERSION || '開發版' } },
   devServer: { host: 'localhost' },
   app: {
     baseURL: '/CFE-scoreboard/',

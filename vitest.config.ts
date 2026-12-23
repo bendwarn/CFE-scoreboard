@@ -25,6 +25,10 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'nuxt',
+          // These tests run without a Nitro server to generate the app manifest.
+          environmentOptions: {
+            nuxt: { overrides: { experimental: { appManifest: false } } },
+          },
           include: ['tests/**/*.{test,spec}.ts'],
           exclude: ['tests/e2e/**', 'tests/unit/**', 'tests/composables/play.test.ts'],
         },

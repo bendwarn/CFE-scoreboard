@@ -71,6 +71,7 @@
           清空歷史
         </button>
       </div>
+      <footer class="mt-4 text-center text-xs text-gray-600">版本 {{ buildVersion }}</footer>
     </section>
   </dialog>
 </template>
@@ -79,6 +80,7 @@
 import { peopleLimits } from '../composables/rules'
 import { allreset, clearAllHistory } from '../composables/utils'
 
+const { buildVersion } = useRuntimeConfig().public
 const people = usePeople()
 const menu = ref<HTMLDialogElement>()
 const titleId = useId()

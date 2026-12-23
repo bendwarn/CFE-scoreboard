@@ -45,7 +45,7 @@ jobs:
         run: wasm-pack build --target web --out-dir pkg
 
       - name: Build Nuxt site
-        run: bun run gen
+        run: BUILD_VERSION="$(TZ=Asia/Taipei date +'%Y/%m/%d %H')" bun run gen
 
       - name: Install Chromium
         run: bun run playwright install --with-deps chromium

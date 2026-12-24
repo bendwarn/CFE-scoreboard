@@ -11,3 +11,7 @@ div {
   text-align: center;
   user-select: none;
 }
+
+body:has(.musea-variant[data-art$="/Scoreboard.art.vue"]) {
+  padding: 0;
+}

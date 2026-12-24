@@ -10,11 +10,8 @@ declare module 'vitest' {
 export default async function setup(project: TestProject) {
   const server = createTest({
     dev: true,
-    // Storybook's Vite plugin skips the dev server when VITEST is set.
-    env: { VITEST: '' },
     nuxtConfig: {
       devtools: { enabled: false },
-      typescript: { typeCheck: false },
     },
   })
   try {

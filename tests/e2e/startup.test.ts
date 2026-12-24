@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { stringify } from 'flatted'
 import type { Request } from 'playwright-core'
 import { newScoreboardPage } from './scoreboard'
 
@@ -34,17 +33,5 @@ describe('scoreboard startup', () => {
     } finally {
       wasm.resolve(undefined)
     }
-  })
-
-  it('opens the Dashboard story on the same origin without changing the saved game', async () => {
-    const page = await newScoreboardPage()
-    const saved = stringify({ source: { enemy: 180, friend: 210 } })
-    await page.addInitScript((value) => localStorage.setItem('health', value), saved)
-    await page.goto(
-      '/_storybook/iframe.html?id=scoreboard-dashboard--health-progress&viewMode=story',
-      { waitUntil: 'commit' },
-    )
-    await page.locator('.hp').getByText('125', { exact: true }).waitFor()
-    expect(await page.evaluate(() => localStorage.getItem('health'))).toBe(saved)
   })
 })

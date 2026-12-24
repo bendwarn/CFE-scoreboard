@@ -1,6 +1,5 @@
 import { definePwaConfig } from '@vite-pwa/nuxt'
 
-// Storybook omits this module, so its generated Nuxt types lack the top-level pwa key.
 const pwa = definePwaConfig({
   generateSW: {
     clientsClaim: true,
@@ -58,11 +57,10 @@ export default defineNuxtConfig({
     '@unocss/nuxt',
     ['@vite-pwa/nuxt', pwa],
     '@nuxt/test-utils/module',
-    '@nuxtjs/storybook',
   ],
   typescript: {
-    typeCheck: !process.env.VITEST,
-    tsConfig: { include: ['../tests/e2e/**/*.ts', './types/modules.d.ts'] },
+    tsConfig: { include: ['../tests/e2e/**/*.ts', '../stories/**/*', './types/modules.d.ts'] },
+    nodeTsConfig: { include: ['../oxlint.config.ts', '../vize.lint.ts', '../musea.config.ts', '../tests/musea/**/*.ts'] },
   },
   // UnoCSS scans the app in test mode without starting its own file watcher.
   vite: process.env.VITEST ? { mode: 'test' } : {},

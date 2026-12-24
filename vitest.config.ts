@@ -30,10 +30,19 @@ export default defineConfig({
             nuxt: { overrides: { experimental: { appManifest: false } } },
           },
           include: ['tests/**/*.{test,spec}.ts'],
-          exclude: ['tests/e2e/**', 'tests/unit/**', 'tests/composables/play.test.ts'],
+          exclude: ['tests/e2e/**', 'tests/unit/**', 'tests/musea/**', 'tests/composables/play.test.ts'],
         },
       }),
-      './vitest.storybook.config.ts',
+      {
+        test: {
+          name: 'musea',
+          globalSetup: ['./tests/musea/server.ts'],
+          include: ['tests/musea/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
+        },
+      },
     ],
   },
 })

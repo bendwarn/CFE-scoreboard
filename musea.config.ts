@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import { musea } from '@vizejs/vite-plugin-musea'
+import UnoCSS from 'unocss/vite'
+import AutoImport from 'unplugin-auto-import/vite'
+
+export default defineConfig({
+  publicDir: false,
+  // Musea's virtual preview entries aren't visible to Vite's dependency scanner.
+  optimizeDeps: {
+    entries: ['stories/preview.ts', 'app/components/*.vue'],
+    include: ['@vueuse/core', '@vueuse/math'],
+  },
+  build: { outDir: 'musea-static' },
+  plugins: [
+    musea({
+      include: ['stories/**/*.art.vue'],
+      previewSetup: 'stories/preview.ts',
+    }),
+    vue({ exclude: /\.art\.vue$/ }),
+    UnoCSS(),
+    // The gallery runs without Nuxt or its service worker.
+    AutoImport({
+      dts: false,
+      imports: ['vue', 'pinia', '@vueuse/core', { '@vueuse/math': ['useClamp', 'usePrecision'] }],
+      dirs: ['app/composables', 'stories/runtime'],
+      vueTemplate: true,
+    }),
+  ],
+})

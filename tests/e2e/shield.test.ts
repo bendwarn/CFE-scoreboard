@@ -4,8 +4,12 @@ import { openScoreboard } from './scoreboard'
 it('adds 7 to just the second shield and keeps it after reload', async () => {
   const page = await openScoreboard()
   const shields = page.locator('.shield')
-  const visibleValues = () => shields.allInnerTexts()
-  await expect.poll(visibleValues).toEqual(['', '', '', ''])
+  const expectShieldValues = async (values: string[]) => {
+    // Wait for both dashboards to mount before polling the animated values.
+    await shields.nth(values.length - 1).waitFor()
+    await expect.poll(() => shields.allInnerTexts()).toEqual(values)
+  }
+  await expectShieldValues(['', '', '', ''])
 
   await shields.nth(1).click()
   const dialog = page.locator('dialog[open]')
@@ -15,7 +19,7 @@ it('adds 7 to just the second shield and keeps it after reload', async () => {
   await dialog.waitFor({ state: 'hidden' })
 
   const expected = ['', '7', '', '']
-  await expect.poll(visibleValues).toEqual(expected)
+  await expectShieldValues(expected)
   await page.reload()
-  await expect.poll(visibleValues).toEqual(expected)
+  await expectShieldValues(expected)
 })

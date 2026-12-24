@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { musea } from '@vizejs/vite-plugin-musea'
 import UnoCSS from 'unocss/vite'
 import AutoImport from 'unplugin-auto-import/vite'
+import unoConfig from './uno.config.ts'
 
 export default defineConfig({
   publicDir: false,
@@ -18,7 +19,12 @@ export default defineConfig({
       previewSetup: 'stories/preview.ts',
     }),
     vue({ exclude: /\.art\.vue$/ }),
-    UnoCSS(),
+    // In tests, extract styles through Vite without starting UnoCSS's own file watcher.
+    UnoCSS(process.env.VITEST ? {
+      ...unoConfig,
+      configFile: false,
+      content: { ...unoConfig.content, filesystem: undefined },
+    } : undefined),
     // The gallery runs without Nuxt or its service worker.
     AutoImport({
       dts: false,

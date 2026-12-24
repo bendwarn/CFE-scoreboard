@@ -58,12 +58,37 @@ export default defineNuxtConfig({
     ['@vite-pwa/nuxt', pwa],
     '@nuxt/test-utils/module',
   ],
+  hooks: {
+    'app:resolve'(app) {
+      // With static manifest icons, Nuxt would read an empty $pwaIcons plugin before it's generated.
+      if (pwa.pwaAssets) return
+      app.plugins = app.plugins.filter(plugin => plugin.name !== 'vite-pwa:nuxt:pwa-icons:plugin')
+    },
+  },
   typescript: {
     tsConfig: { include: ['../tests/e2e/**/*.ts', '../stories/**/*', './types/modules.d.ts'] },
     nodeTsConfig: { include: ['../oxlint.config.ts', '../vize.lint.ts', '../musea.config.ts', '../tests/musea/**/*.ts'] },
   },
-  // UnoCSS scans the app in test mode without starting its own file watcher.
-  vite: process.env.VITEST ? { mode: 'test' } : {},
+  vite: {
+    // UnoCSS scans the app in test mode without starting its own file watcher.
+    mode: process.env.VITEST ? 'test' : undefined,
+    plugins: [
+      // Remove once @nuxt/vite-builder stops setting css.devSourcemap for each build.
+      {
+        name: 'nuxt-css-sourcemap',
+        config(config) {
+          if (config.css?.devSourcemap === undefined) return
+
+          config.dev ??= {}
+          config.dev.sourcemap ??= {}
+          if (typeof config.dev.sourcemap !== 'boolean') {
+            config.dev.sourcemap.css ??= config.css.devSourcemap
+          }
+          delete config.css.devSourcemap
+        },
+      },
+    ],
+  },
   nitro: { preset: 'github-pages' },
   devtools: { enabled: true },
 })

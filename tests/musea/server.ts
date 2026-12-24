@@ -1,4 +1,4 @@
-import { build, preview } from 'vite'
+import { createServer } from 'vite'
 import type { TestProject } from 'vitest/node'
 
 declare module 'vitest' {
@@ -8,13 +8,18 @@ declare module 'vitest' {
 }
 
 export default async function setup(project: TestProject) {
-  const config = {
+  const server = await createServer({
     configFile: 'musea.config.ts',
-    build: { outDir: '.cache/musea' },
-    logLevel: 'warn' as const,
+    // Musea skips its preview middleware in Vite's test mode.
+    mode: 'development',
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+  })
+  try {
+    await server.listen()
+    project.provide('museaURL', server.resolvedUrls!.local[0]!)
+    return () => server.close()
+  } catch (error) {
+    await server.close()
+    throw error
   }
-  await build(config)
-  const server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } })
-  project.provide('museaURL', server.resolvedUrls!.local[0]!)
-  return () => server.close()
 }

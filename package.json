@@ -3,7 +3,7 @@
   "scripts": {
     "postinstall": "nuxt prepare",
     "gen": "nuxt prepare && bun run typecheck && nuxt build",
-    "typecheck": "tsc -b --runExternalCode",
+    "typecheck": "tsrs -b --runExternalCode",
     "dev": "bun run --parallel dev:nuxt dev:types",
     "dev:nuxt": "nuxt dev",
     "dev:types": "bun run typecheck --watch --preserveWatchOutput",
@@ -24,9 +24,9 @@
     "@types/node": "^26.6.12",
     "@unocss/nuxt": "^66.14.0",
     "@vite-pwa/nuxt": "^2.0.5",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "@vizejs/vite-plugin": "^0.928.0",
-    "@vizejs/vite-plugin-musea": "^0.928.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vizejs/vite-plugin": "^0.929.0",
+    "@vizejs/vite-plugin-musea": "^0.929.0",
     "@vue/test-utils": "^2.6.0",
     "@vueuse/components": "^15.1.0",
     "@vueuse/core": "^15.1.0",
@@ -42,13 +42,12 @@
     "pinia": "^4.1.1",
     "playwright": "^1.66.1",
     "playwright-core": "^1.66.1",
-    "typescript": "^7.1.2",
+    "tsrs": "^7.1.0",
     "unocss": "^66.14.0",
     "unplugin-auto-import": "^21.1.0",
-    "vite": "^8.4.3",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2",
-    "vize": "^0.928.0",
-    "vue": "^3.5.47",
+    "vize": "^0.929.0",
     "vue-digit-animation": "^0.3.1"
   }
 }

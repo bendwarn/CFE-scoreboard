@@ -10,11 +10,13 @@ const clearWater = definePlay(async ({ canvas, user, expect }) => {
   await user.click(canvas.querySelector('.field > div')!)
   expect(field.field).toBe(null)
 })
-const menuTransition = definePlay(ctx => expectMenuTransition(
-  ctx,
-  ctx.canvas.querySelector('.field > div')!,
-  ctx.canvas.querySelector('.field .icon-tiger')!.parentElement!,
-))
+const menuTransition = definePlay((ctx) =>
+  expectMenuTransition(
+    ctx,
+    ctx.canvas.querySelector('.field > div')!,
+    ctx.canvas.querySelector('.field .icon-tiger')!.parentElement!,
+  ),
+)
 </script>
 
 <art title="TheField" category="Scoreboard">

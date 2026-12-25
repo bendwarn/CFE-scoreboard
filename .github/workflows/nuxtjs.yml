@@ -19,18 +19,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up pnpm and Node.js
-        uses: pnpm/setup@v3
+      - name: Set up Vite+ and install dependencies
+        uses: voidzero-dev/setup-vp@v1.23.2
         with:
-          version: latest
-          runtime: node@24
+          node-version: '24'
           cache: true
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Lint
-        run: bun run lint
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -42,14 +35,14 @@ jobs:
         working-directory: calcu
         run: wasm-pack build --target web --out-dir pkg
 
-      - name: Build Nuxt site
-        run: BUILD_VERSION="$(TZ=Asia/Taipei date +'%Y/%m/%d %H')" bun run gen
-
       - name: Install Chromium
-        run: bun run playwright install --with-deps chromium
+        run: vp exec playwright install --with-deps chromium
 
-      - name: Run tests
-        run: bun run vt
+      - name: Check formatting, lint, types and tests
+        run: vp run verify
+
+      - name: Build Nuxt site
+        run: BUILD_VERSION="$(TZ=Asia/Taipei date +'%Y/%m/%d %H')" vp run gen
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

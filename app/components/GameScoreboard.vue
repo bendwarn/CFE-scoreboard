@@ -26,31 +26,30 @@
         ><span class="text-lg leading-none">↑</span>拖到該側下一步</span
       >
     </div>
-    <LazyCalculator
+    <LazyCalculatorDialog
       :initial="calnum"
       :container="container"
       @give-result="updateHandler"
       ref="dialog"
     />
-    <LazyDashboard
+    <LazyTeamDashboard
       :pos="'enemy' as opponent"
       class="h-1/2 w-full rotate-180 border-t-2 border-black lg:h-full lg:flex-1 lg:rotate-0 lg:border-t-0 lg:border-r-2"
       @req-cal="showCal"
     />
-    <LazyDashboard
+    <LazyTeamDashboard
       :pos="'friend' as opponent"
       class="h-1/2 w-full border-t-2 border-black lg:h-full lg:flex-1 lg:border-t-0 lg:border-l-2"
       @req-cal="showCal"
     />
     <LazyTheField class="absolute right-0 lg:right-auto" />
-    <LazyGear class="absolute left-0 lg:bottom-0 lg:left-auto" />
+    <LazyGameSettings class="absolute left-0 lg:bottom-0 lg:left-auto" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { noop, find } from 'lodash-es'
-import type { InteractEvent } from '@interactjs/core/InteractEvent'
-import { historyDragKey } from '../utils/history-drag'
+import { historyDragKey, type HistoryDragEvent } from '../utils/history-drag'
 
 const calnum = ref('')
 const container = ref('')
@@ -76,21 +75,22 @@ type HistoryRule = (typeof rules)[keyof typeof rules]
 const drags = new Map<object, { rule: HistoryRule; preview: HistoryDirection | null }>()
 const doBorder = ref('')
 
-const onDragStart = (event: InteractEvent<'drag'>) => {
+const onDragStart = (event: HistoryDragEvent) => {
   const rule = find(rules, (_, key) => event.target.classList.contains(key))
   if (!rule) return
   drags.set(event.interaction, { rule, preview: null })
   doBorder.value = 'border-dashed border-4'
 }
 
-const onDragMove = (event: InteractEvent<'drag'>) => {
+const onDragMove = (event: HistoryDragEvent) => {
   const drag = drags.get(event.interaction)
   if (!drag) return
-  const direction = event.clientX <= window.innerWidth / 12
-    ? 'undo'
-    : event.clientX >= window.innerWidth * 11 / 12
-      ? 'redo'
-      : null
+  const direction =
+    event.clientX <= window.innerWidth / 12
+      ? 'undo'
+      : event.clientX >= (window.innerWidth * 11) / 12
+        ? 'redo'
+        : null
   if (direction === drag.preview) return
 
   if (drag.preview) {
@@ -103,7 +103,7 @@ const onDragMove = (event: InteractEvent<'drag'>) => {
   }
 }
 
-const onDragEnd = (event: InteractEvent<'drag'>) => {
+const onDragEnd = (event: HistoryDragEvent) => {
   drags.delete(event.interaction)
   if (!drags.size) doBorder.value = ''
 }

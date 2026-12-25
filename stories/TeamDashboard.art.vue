@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Dashboard from '../app/components/Dashboard.vue'
+import TeamDashboard from '../app/components/TeamDashboard.vue'
 import { opponent, useShield } from '../app/composables/rules'
 
 const shield = useShield()
@@ -21,7 +21,7 @@ const healthProgress = definePlay(async ({ canvas, user, expect, waitFor }) => {
     expect(request.category).toBe('hp')
     request.send('125')
     await waitFor(() => expect(width()).toBe(50), { timeout: 15_000 })
-    expect(widths.some(value => value > 50 && value < 100)).toBe(true)
+    expect(widths.some((value) => value > 50 && value < 100)).toBe(true)
     expect(hp).toHaveTextContent('125')
   } finally {
     observer.disconnect()
@@ -43,14 +43,14 @@ const updateShield = definePlay(async ({ canvas, user, expect, waitFor }) => {
 })
 </script>
 
-<art title="Dashboard" category="Scoreboard">
+<art title="TeamDashboard" category="Scoreboard">
   <variant name="HealthProgress" default :play="healthProgress">
-    <Dashboard :pos="opponent.friend" @req-cal="record" style="width: min(400px, 100%); height: min(600px, 80vh)" />
+    <TeamDashboard :pos="opponent.friend" @req-cal="record" style="width: min(400px, 100%); height: min(600px, 80vh)" />
   </variant>
   <variant name="InvalidHealthResult" :play="invalidHealthResult">
-    <Dashboard :pos="opponent.friend" @req-cal="record" style="width: min(400px, 100%); height: min(600px, 80vh)" />
+    <TeamDashboard :pos="opponent.friend" @req-cal="record" style="width: min(400px, 100%); height: min(600px, 80vh)" />
   </variant>
   <variant name="UpdateShield" :play="updateShield">
-    <Dashboard :pos="opponent.friend" @req-cal="record" style="width: min(400px, 100%); height: min(600px, 80vh)" />
+    <TeamDashboard :pos="opponent.friend" @req-cal="record" style="width: min(400px, 100%); height: min(600px, 80vh)" />
   </variant>
 </art>

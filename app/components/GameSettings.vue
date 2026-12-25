@@ -71,7 +71,9 @@
           清空歷史
         </button>
       </div>
-      <footer class="mt-4 text-center text-xs text-gray-600">版本 {{ buildVersion }}</footer>
+      <footer class="mt-4 text-center text-xs text-gray-600">
+        版本 {{ buildVersion }}
+      </footer>
     </section>
   </dialog>
 </template>

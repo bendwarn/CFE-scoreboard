@@ -14,7 +14,7 @@ test('a preview can change health without reading or overwriting a saved game', 
   try {
     const page = await browser.newPage()
     const saved = stringify({ source: { enemy: 180, friend: 210 } })
-    await page.addInitScript(value => localStorage.setItem('health', value), saved)
+    await page.addInitScript((value) => localStorage.setItem('health', value), saved)
     const url = new URL('/__musea__/preview', baseUrl)
     url.searchParams.set('art', resolve('stories/Scoreboard.art.vue'))
     url.searchParams.set('variant', 'Default')

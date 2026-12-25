@@ -2,20 +2,18 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, inject, onBeforeUnmount, onMounted } from 'vue'
 import GameScoreboard from '../app/components/GameScoreboard.vue'
-import { historyDragKey } from '../app/utils/history-drag'
+import { historyDragKey, type HistoryDragEvent } from '../app/utils/history-drag'
 
-const listeners = new Map<string, (event: any) => void>()
-const DashboardStub = defineComponent({
+const listeners = new Map<string, (event: HistoryDragEvent) => void>()
+const TeamDashboardStub = defineComponent({
   setup() {
     const registerHistoryDrag = inject(historyDragKey)!
     onMounted(() => {
-      const target = {
-        on(type: string, listener: (event: any) => void) {
+      registerHistoryDrag({
+        on(type, listener) {
           listeners.set(type, listener)
-          return target
         },
-      }
-      registerHistoryDrag(target as Parameters<typeof registerHistoryDrag>[0])
+      })
     })
     onBeforeUnmount(() => listeners.clear())
   },
@@ -37,19 +35,17 @@ describe('app undo/redo drag flow', () => {
     const wrapper = await mountSuspended(GameScoreboard, {
       global: {
         stubs: {
-          Calculator: { template: '<dialog />' },
-          Dashboard: DashboardStub,
+          CalculatorDialog: { template: '<dialog />' },
+          TeamDashboard: TeamDashboardStub,
           TheField: { template: '<div />' },
-          Gear: { template: '<div />' },
+          GameSettings: { template: '<div />' },
         },
       },
     })
 
-    const event = {
-      interaction: {},
-      target: { classList: { contains: (klass: string) => klass === 'hp' } },
-      clientX: 0,
-    }
+    const target = document.createElement('div')
+    target.classList.add('hp')
+    const event = { interaction: {}, target, clientX: 0 }
     listeners.get('dragstart')!(event)
     listeners.get('dragmove')!(event)
     expect(undoSpy).not.toHaveBeenCalled()

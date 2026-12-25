@@ -5,7 +5,10 @@
     ref="dialog"
     @click.self="close"
   >
-    <div class="col-span-3 min-w-0 justify-start overflow-x-auto rounded-xl border-4 px-3" :class="areaColor">
+    <div
+      class="col-span-3 min-w-0 justify-start overflow-x-auto rounded-xl border-4 px-3"
+      :class="areaColor"
+    >
       <span class="m-auto whitespace-nowrap">{{ result }} {{ formula }}</span>
     </div>
     <div

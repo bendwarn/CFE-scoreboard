@@ -4,9 +4,14 @@ import { element, opponent, useStar } from '../app/composables/rules'
 
 const star = useStar()
 const empty = definePlay(({ expect }) => expect(star.enemy.type).toBe(undefined))
-const fire = definePlay(({ canvas, expect }) => {
+const fire = definePlay(async ({ canvas, expect, user }) => {
+  const icon = canvas.querySelector('.star')!
   expect(star.enemy.type).toBe(element.fire)
-  expect(canvas.querySelector('.star')).toHaveClass('text-red-500')
+  expect(icon).toHaveClass('text-red-500')
+  await user.click(icon)
+  expect(star.enemy.type).toBe(undefined)
+  expect(canvas.querySelector('.star')).toBe(icon)
+  expect(icon).toHaveClass('text-black')
 })
 </script>
 

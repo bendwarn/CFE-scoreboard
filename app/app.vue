@@ -6,7 +6,8 @@
 
 <style>
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC',
+  font-family:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC',
     'Microsoft JhengHei', 'Noto Sans CJK TC', sans-serif;
 }
 

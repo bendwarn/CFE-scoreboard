@@ -1,14 +1,12 @@
 <template>
-  <transition>
-    <div
-      class="star h-14 w-14 rounded-xl bg-black text-3xl shadow-lg transition duration-500"
-      :class="type"
-      ref="starref"
-      @click="star[props.pos].type = undefined"
-    >
-      <span class="icon icon-star" />
-    </div>
-  </transition>
+  <div
+    class="star h-14 w-14 rounded-xl bg-black text-3xl shadow-lg transition duration-500"
+    :class="type"
+    ref="starref"
+    @click="star[props.pos].type = undefined"
+  >
+    <span class="icon icon-star" />
+  </div>
 </template>
 
 <script lang="ts" setup>

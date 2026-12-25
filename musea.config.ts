@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { musea } from '@vizejs/vite-plugin-musea'
@@ -19,16 +20,30 @@ export default defineConfig({
       previewSetup: 'stories/preview.ts',
     }),
     vue({ exclude: /\.art\.vue$/ }),
-    // In tests, extract styles through Vite without starting UnoCSS's own file watcher.
-    UnoCSS(process.env.VITEST ? {
-      ...unoConfig,
-      configFile: false,
-      content: { ...unoConfig.content, filesystem: undefined },
-    } : undefined),
+    // Without HMR the first preview needs all styles before lazy components load.
+    UnoCSS(
+      process.env.VITEST
+        ? {
+            ...unoConfig,
+            configFile: false,
+            content: {
+              inline: globSync(unoConfig.content?.filesystem ?? []).map((id) => ({
+                id,
+                code: readFileSync(id, 'utf8'),
+              })),
+            },
+          }
+        : undefined,
+    ),
     // The gallery runs without Nuxt or its service worker.
     AutoImport({
       dts: false,
-      imports: ['vue', 'pinia', '@vueuse/core', { '@vueuse/math': ['useClamp', 'usePrecision'] }],
+      imports: [
+        'vue',
+        'pinia',
+        '@vueuse/core',
+        { '@vueuse/math': ['useClamp', 'usePrecision'] },
+      ],
       dirs: ['app/composables', 'stories/runtime'],
       vueTemplate: true,
     }),

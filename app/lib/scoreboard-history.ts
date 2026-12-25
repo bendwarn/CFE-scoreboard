@@ -40,43 +40,52 @@ export function scoreboardHistory(
     },
   })
   if (persist) {
-    useLocalStorage(store.$id, reactivePick(history, 'source', 'undoStack', 'redoStack'), {
-      serializer: {
-        read: (text) => safeParse(text, {}),
-        write: stringify,
-      },
-      mergeDefaults(depositObj, rawInit) {
-        if (!depositObj || typeof depositObj !== 'object') {
+    useLocalStorage(
+      store.$id,
+      reactivePick(history, 'source', 'undoStack', 'redoStack'),
+      {
+        serializer: {
+          read: (text) => safeParse(text, {}),
+          write: stringify,
+        },
+        mergeDefaults(depositObj, rawInit) {
+          if (!depositObj || typeof depositObj !== 'object') {
+            return rawInit
+          }
+
+          const source =
+            'source' in depositObj &&
+            depositObj.source &&
+            typeof depositObj.source === 'object'
+              ? depositObj.source
+              : null
+          if (!source) {
+            return rawInit
+          }
+
+          const undoStack =
+            'undoStack' in depositObj && Array.isArray(depositObj.undoStack)
+              ? depositObj.undoStack
+              : []
+          const redoStack =
+            'redoStack' in depositObj && Array.isArray(depositObj.redoStack)
+              ? depositObj.redoStack
+              : []
+
+          history.batch((cancel) => {
+            cancel()
+            store.parse(source)
+            history.last.value = markRaw({
+              snapshot: stringify(store.$state),
+              timestamp: Date.now(),
+            })
+            history.undoStack.value = undoStack
+            history.redoStack.value = redoStack
+          })
           return rawInit
-        }
-
-        const source =
-          'source' in depositObj && depositObj.source && typeof depositObj.source === 'object'
-            ? depositObj.source
-            : null
-        if (!source) {
-          return rawInit
-        }
-
-        const undoStack =
-          'undoStack' in depositObj && Array.isArray(depositObj.undoStack)
-            ? depositObj.undoStack
-            : []
-        const redoStack =
-          'redoStack' in depositObj && Array.isArray(depositObj.redoStack)
-            ? depositObj.redoStack
-            : []
-
-        history.batch((cancel) => {
-          cancel()
-          store.parse(source)
-          history.last.value = markRaw({ snapshot: stringify(store.$state), timestamp: Date.now() })
-          history.undoStack.value = undoStack
-          history.redoStack.value = redoStack
-        })
-        return rawInit
+        },
       },
-    })
+    )
   }
   const { canRedo, canUndo, redo, undo } = history
   return {

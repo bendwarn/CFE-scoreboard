@@ -100,7 +100,7 @@ describe('pinia history plugin', () => {
     const useCorruptedStore = defineStore('corrupted-store', {
       state: () => ({ count: 10 }),
       actions: {
-        parse(lsValue: any) {
+        parse(lsValue: { count: number }) {
           this.count = lsValue.count
         },
       },

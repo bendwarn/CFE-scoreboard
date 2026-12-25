@@ -21,12 +21,20 @@ describe('localstorage', () => {
     await nextTick()
     expect(checkLocal('people')).toHaveProperty('undoStack[0].snapshot', '[{"count":2}]')
   })
+  it.each(['3', 2.5, null])('ignores an invalid saved player count of %j', (count) => {
+    localStorage.setItem('people', stringify({ source: { count } }))
+    expect(usePeople().count).toBe(2)
+  })
+
   it('should recover from localStorage', async () => {
-    localStorage.setItem('people', stringify({
-      source: { count: 3 },
-      undoStack: [{ snapshot: stringify({ count: 2 }), timestamp: 1708422189454 }],
-      redoStack: [],
-    }))
+    localStorage.setItem(
+      'people',
+      stringify({
+        source: { count: 3 },
+        undoStack: [{ snapshot: stringify({ count: 2 }), timestamp: 1708422189454 }],
+        redoStack: [],
+      }),
+    )
     const p = usePeople()
     expect(p.count).toBe(3)
     expect(p.canUndo).toBe(true)

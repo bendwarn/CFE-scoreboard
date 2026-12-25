@@ -6,7 +6,14 @@ const pwa = definePwaConfig({
     // Let the next manual reload use an installed update even if other tabs stay open.
     skipWaiting: true,
     // Nuxt rewrites other HTML entries to extensionless URLs during precaching.
-    globPatterns: ['**/*.{js,css}', '_nuxt/**/*.{svg,wasm}', 'index.html', '32.ico', 'icon.png', 'pwa/*.png'],
+    globPatterns: [
+      '**/*.{js,css}',
+      '_nuxt/**/*.{svg,wasm}',
+      'index.html',
+      '32.ico',
+      'icon.png',
+      'pwa/*.png',
+    ],
   },
   manifest: {
     id: '/CFE-scoreboard/',
@@ -20,7 +27,12 @@ const pwa = definePwaConfig({
     icons: [
       { src: 'pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { src: 'pwa/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      {
+        src: 'pwa/maskable-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
     ],
   },
 })
@@ -28,7 +40,12 @@ const pwa = definePwaConfig({
 export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/icons.css'],
-  runtimeConfig: { public: { persistScoreboard: true, buildVersion: process.env.BUILD_VERSION || '開發版' } },
+  runtimeConfig: {
+    public: {
+      persistScoreboard: true,
+      buildVersion: process.env.BUILD_VERSION || '開發版',
+    },
+  },
   devServer: { host: 'localhost' },
   app: {
     baseURL: '/CFE-scoreboard/',
@@ -62,12 +79,24 @@ export default defineNuxtConfig({
     'app:resolve'(app) {
       // With static manifest icons, Nuxt would read an empty $pwaIcons plugin before it's generated.
       if (pwa.pwaAssets) return
-      app.plugins = app.plugins.filter(plugin => plugin.name !== 'vite-pwa:nuxt:pwa-icons:plugin')
+      app.plugins = app.plugins.filter(
+        (plugin) => plugin.name !== 'vite-pwa:nuxt:pwa-icons:plugin',
+      )
     },
   },
   typescript: {
-    tsConfig: { include: ['../tests/e2e/**/*.ts', '../stories/**/*', './types/modules.d.ts'] },
-    nodeTsConfig: { include: ['../oxlint.config.ts', '../vize.lint.ts', '../musea.config.ts', '../tests/musea/**/*.ts'] },
+    tsConfig: {
+      include: [
+        '../tests/*.ts',
+        '../tests/composables/**/*.ts',
+        '../tests/e2e/**/*.ts',
+        '../stories/**/*',
+        './types/modules.d.ts',
+      ],
+    },
+    nodeTsConfig: {
+      include: ['../musea.config.ts', '../tests/musea/**/*.ts', '../tests/unit/**/*.ts'],
+    },
   },
   vite: {
     // UnoCSS scans the app in test mode without starting its own file watcher.

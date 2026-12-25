@@ -18,9 +18,6 @@ export default defineConfig({
       // ...
     },
   },
-  presets: [
-    presetWind4(),
-    presetTypography(),
-  ],
+  presets: [presetWind4(), presetTypography()],
   transformers: [transformerDirectives(), transformerVariantGroup()],
 })

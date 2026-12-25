@@ -7,11 +7,12 @@ describe('history drag', () => {
     await page.setViewportSize({ width: 1000, height: 800 })
     const hp = page.locator('.hp').last()
     const otherHp = page.locator('.hp').first()
-    const health = () => page.evaluate(() => {
-      const state = window.useNuxtApp!().$pinia.state.value.health
-      if (!state) throw new Error('Health store is missing')
-      return { enemy: state.enemy, friend: state.friend }
-    })
+    const health = () =>
+      page.evaluate(() => {
+        const state = window.useNuxtApp!().$pinia.state.value.health
+        if (!state) throw new Error('Health store is missing')
+        return { enemy: state.enemy, friend: state.friend }
+      })
     await otherHp.click()
     let dialog = page.locator('dialog[open]')
     await dialog.getByText('-', { exact: true }).click()

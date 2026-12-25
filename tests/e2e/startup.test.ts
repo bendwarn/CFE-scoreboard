@@ -23,8 +23,11 @@ describe('scoreboard startup', () => {
 
       const loader = page.getByRole('status').filter({ hasText: '載入記分板' })
       await loader.waitFor()
-      expect(await loader.locator('svg').evaluate((gear) => getComputedStyle(gear).animationName))
-        .toBe('scoreboard-loading-rotate')
+      expect(
+        await loader
+          .locator('svg')
+          .evaluate((gear) => getComputedStyle(gear).animationName),
+      ).toBe('scoreboard-loading-rotate')
       expect(await page.getByRole('button', { name: '對戰設定' }).count()).toBe(0)
 
       wasm.resolve(undefined)

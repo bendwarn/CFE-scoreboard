@@ -13,7 +13,7 @@ describe('calculator e2e', () => {
     await dialog.getByLabel('等於').click()
 
     await dialog.waitFor({ state: 'hidden' })
-    await hp.getByText('248', { exact: true }).waitFor()
+    await expect.poll(() => hp.innerText()).toBe('248')
   })
 
   it.each([

@@ -5,7 +5,11 @@ export async function expectMenuTransition(
 ) {
   let started = 0
   const onStart = (event: Event) => {
-    if (event.target === option && (event as TransitionEvent).propertyName === 'translate') started++
+    if (
+      event.target === option &&
+      (event as TransitionEvent).propertyName === 'translate'
+    )
+      started++
   }
 
   option.addEventListener('transitionrun', onStart)

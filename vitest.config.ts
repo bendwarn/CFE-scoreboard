@@ -30,7 +30,12 @@ export default defineConfig({
             nuxt: { overrides: { experimental: { appManifest: false } } },
           },
           include: ['tests/**/*.{test,spec}.ts'],
-          exclude: ['tests/e2e/**', 'tests/unit/**', 'tests/musea/**', 'tests/composables/play.test.ts'],
+          exclude: [
+            'tests/e2e/**',
+            'tests/unit/**',
+            'tests/musea/**',
+            'tests/composables/play.test.ts',
+          ],
         },
       }),
       {

@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { element, usePeople, useShield, useSpirit, useStar } from '../../app/composables/rules'
+import {
+  element,
+  useField,
+  useHealth,
+  usePeople,
+  useShield,
+  useSpirit,
+  useStar,
+} from '../../app/composables/rules'
 import type { opponent } from '../../app/composables/rules'
 
 describe('rules stores', () => {
@@ -55,6 +63,47 @@ describe('rules stores', () => {
     spirit.enemy[1]!.point--
     expect(spirit.enemy[0]!.point).toBe(6)
     expect(spirit.enemy[1]!.point).toBe(0)
+  })
+
+  it('keeps valid values when saved health, shields or field data are damaged', () => {
+    const hp = useHealth()
+    hp.reset()
+    hp.parse({ enemy: '50', friend: 180 })
+    expect(hp.enemy).toBe(250)
+    expect(hp.friend).toBe(180)
+
+    const shield = useShield()
+    shield.parse({ enemy: { 0: 25, 1: 'broken' } })
+    expect(shield.enemy).toMatchObject({ 0: 25, 1: 0 })
+
+    const field = useField()
+    field.parse({ field: element.metal })
+    field.parse({ field: 99 })
+    expect(field.field).toBe(element.metal)
+    field.parse({ field: null })
+    expect(field.field).toBeNull()
+  })
+
+  it('restores valid star and spirit slots without trusting malformed entries', () => {
+    const star = useStar()
+    star.parse({ enemy: { type: 99, summoned: [[true, 'false'], null] } })
+    expect(star.enemy.type).toBeUndefined()
+    expect(star.enemy.summoned).toEqual([
+      [true, false, false, false, false],
+      [false, false, false, false, false],
+    ])
+
+    const spirit = useSpirit()
+    spirit.parse({
+      friend: [
+        { type: 'fire', point: 3 },
+        { type: element.wood, point: '5' },
+      ],
+    })
+    expect(spirit.friend).toMatchObject([
+      { type: element.metal, point: 3 },
+      { type: element.wood, point: 0 },
+    ])
   })
 
   it('replays older positions using the current team size', async () => {

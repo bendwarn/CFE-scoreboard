@@ -2,7 +2,10 @@
 import GameScoreboard from '../app/components/GameScoreboard.vue'
 
 const mounted = definePlay(async ({ canvas, waitFor, expect }) => {
-  await waitFor(() => expect(canvas.getByRole('button', { name: '對戰設定' })).toBeVisible(), { timeout: 10_000 })
+  await waitFor(
+    () => expect(canvas.getByRole('button', { name: '對戰設定' })).toBeVisible(),
+    { timeout: 10_000 },
+  )
 })
 </script>
 

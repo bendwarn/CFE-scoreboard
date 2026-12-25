@@ -23,7 +23,7 @@
         >
           <div v-show="shtrans[i]">{{ shtrans[i]?.toFixed() }}</div>
         </div>
-        <LazySpirits :pos="pos" :index="i" class="-mt-14" />
+        <LazySpiritCounter :pos="pos" :index="i" class="-mt-14" />
         <LazyStarPersonal :pos="pos" :index="i" />
       </div>
       <LazyStarTeam :pos="pos" class="absolute bottom-20" />
@@ -45,7 +45,7 @@ const emit = defineEmits<{
     event: 'reqCal',
     initial: number,
     category: string,
-    handler: (value: string) => any,
+    handler: (value: string) => void,
   ): void
 }>()
 const people = usePeople()
@@ -79,7 +79,7 @@ onMounted(() => {
       },
       ondrop(event) {
         const x = event.dragEvent.clientX
-        if (x > window.innerWidth / 12 && x < window.innerWidth * 11 / 12) {
+        if (x > window.innerWidth / 12 && x < (window.innerWidth * 11) / 12) {
           hp.swap()
         }
       },
@@ -106,7 +106,7 @@ onMounted(() => {
         navigator.vibrate?.(200)
         people.count--
         allreset()
-      } else if (0.5 < scale && scale < 1.5 && countChange.initial != pinchActivated) {
+      } else if (0.5 < scale && scale < 1.5 && countChange.initial !== pinchActivated) {
         people.count -= pinchActivated
         allreset()
         navigator.vibrate?.(200)
@@ -120,7 +120,9 @@ onMounted(() => {
   watch(
     () => people.count,
     (_count, _previous, onCleanup) => {
-      const elements = shieldrefs.value.map((ele) => ele.firstElementChild as HTMLDivElement)
+      const elements = shieldrefs.value.map(
+        (ele) => ele.firstElementChild as HTMLDivElement,
+      )
       elements.forEach((ele, i) => {
         const target = interact(ele)
           .draggable(true)

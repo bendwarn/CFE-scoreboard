@@ -1,4 +1,4 @@
-import { times, constant, toPlainObject, each } from 'lodash-es'
+import { toPlainObject, each } from 'lodash-es'
 
 export enum element {
   metal,
@@ -32,13 +32,25 @@ interface spiritRecord {
 
 export const peopleLimits = Object.freeze({ min: 1, max: 10 })
 
+// History checks the outer object. Fields from older or damaged saves may be missing.
+type Snapshot = Record<string, unknown>
+const sides = ['enemy', 'friend'] as const
+const isRecord = (value: unknown): value is Snapshot =>
+  typeof value === 'object' && value !== null
+const readSlot = (slots: unknown, index: number | string) =>
+  isRecord(slots) ? slots[index] : undefined
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
+const isElement = (value: unknown): value is element =>
+  isNumber(value) && element[value] !== undefined
+
 export const usePeople = defineStore('people', {
   state: () => {
     return { count: useClamp(2, peopleLimits.min, peopleLimits.max) }
   },
   actions: {
-    parse(lsValue: any) {
-      this.count = lsValue.count
+    parse(saved: Snapshot) {
+      if (isNumber(saved.count) && Number.isInteger(saved.count)) this.count = saved.count
     },
   },
 })
@@ -56,9 +68,11 @@ export const useHealth = defineStore('health', {
     swap() {
       ;[this.enemy, this.friend] = [this.friend, this.enemy]
     },
-    parse(lsValue: any) {
-      this.enemy = lsValue.enemy
-      this.friend = lsValue.friend
+    parse(saved: Snapshot) {
+      for (const side of sides) {
+        const hp = saved[side]
+        if (isNumber(hp)) this[side] = hp
+      }
     },
   },
 })
@@ -77,19 +91,22 @@ export const useShield = defineStore('shield', {
     }
   },
   actions: {
-    parse(lsValue: any) {
-      each(this.enemy, (_, i) => {
-        this.enemy[+i] = lsValue.enemy?.[i] ?? 0
-      })
-      each(this.friend, (_, i) => {
-        this.friend[+i] = lsValue.friend?.[i] ?? 0
-      })
+    parse(saved: Snapshot) {
+      for (const side of sides) {
+        each(this[side], (_, i) => {
+          const value = readSlot(saved[side], i)
+          this[side][+i] = isNumber(value) ? value : 0
+        })
+      }
     },
   },
 })
 
-const starSlots = (count: number, saved: boolean[][] = []) =>
-  Array.from({ length: count }, (_, i) => saved[i] ?? times(5, constant(false)))
+const starSlots = (count: number, saved?: unknown) =>
+  Array.from({ length: count }, (_, i) => {
+    const row = readSlot(saved, i)
+    return Array.from({ length: 5 }, (_, j) => readSlot(row, j) === true)
+  })
 
 export const useStar = defineStore('star', {
   state: () => {
@@ -104,20 +121,22 @@ export const useStar = defineStore('star', {
   },
   actions: {
     toggle(pos: opponent, index: number, type: element) {
-      if (this[opponent[pos]].type != type && this[pos].type != type) {
+      if (this[opponent[pos]].type !== type && this[pos].type !== type) {
         this[pos].summoned[index]![type] = true
         this[pos].type = type
-        if (element[type] == bane[this[opponent[pos]].type ?? type]) {
+        if (element[type] === bane[this[opponent[pos]].type ?? type]) {
           this[opponent[pos]].type = undefined
         }
       }
     },
-    parse(lsValue: any) {
+    parse(saved: Snapshot) {
       const { count } = usePeople()
-      this.enemy.type = lsValue.enemy.type
-      this.enemy.summoned = starSlots(count, lsValue.enemy.summoned)
-      this.friend.type = lsValue.friend.type
-      this.friend.summoned = starSlots(count, lsValue.friend.summoned)
+      for (const side of sides) {
+        const star = saved[side]
+        if (!isRecord(star)) continue
+        this[side].type = isElement(star.type) ? star.type : undefined
+        this[side].summoned = starSlots(count, star.summoned)
+      }
     },
   },
 })
@@ -127,8 +146,8 @@ export const useField = defineStore('field', {
     field: null as element | null,
   }),
   actions: {
-    parse(lsValue: any) {
-      this.field = lsValue.field
+    parse(saved: Snapshot) {
+      if (saved.field === null || isElement(saved.field)) this.field = saved.field
     },
   },
 })
@@ -147,12 +166,13 @@ export const useSpirit = defineStore('spirit', {
     return { enemy, friend }
   },
   actions: {
-    parse(lsValue: any) {
-      for (const pos of ['enemy', 'friend'] as const) {
-        this[pos].forEach((spirit, i) => {
-          const saved = lsValue[pos]?.[i]
-          spirit.type = saved?.type ?? element.metal
-          spirit.point = saved?.point ?? 0
+    parse(saved: Snapshot) {
+      for (const side of sides) {
+        this[side].forEach((spirit, i) => {
+          const entry = readSlot(saved[side], i)
+          const { type, point } = isRecord(entry) ? entry : {}
+          spirit.type = isElement(type) ? type : element.metal
+          spirit.point = isNumber(point) ? point : 0
         })
       }
     },

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import Calculator from '../app/components/calculator.vue'
+import CalculatorDialog from '../app/components/CalculatorDialog.vue'
 
-const calculator = ref<InstanceType<typeof Calculator>>()
+const calculator = ref<InstanceType<typeof CalculatorDialog>>()
 const result = ref('')
 const open = () => calculator.value?.$el.showModal()
 onMounted(open)
@@ -22,17 +22,17 @@ const calculate = definePlay(async ({ canvas, user, expect }) => {
 })
 </script>
 
-<art title="Calculator" category="Scoreboard">
+<art title="CalculatorDialog" category="Scoreboard">
   <variant name="Health" default :play="health">
     <button type="button" @click="open">開啟計算機</button>
-    <Calculator ref="calculator" initial="250" container="hp" @give-result="result = $event" />
+    <CalculatorDialog ref="calculator" initial="250" container="hp" @give-result="result = $event" />
   </variant>
   <variant name="Shield" :play="shield">
     <button type="button" @click="open">開啟計算機</button>
-    <Calculator ref="calculator" initial="50" container="sp" @give-result="result = $event" />
+    <CalculatorDialog ref="calculator" initial="50" container="sp" @give-result="result = $event" />
   </variant>
   <variant name="Calculate" :play="calculate">
     <button type="button" @click="open">開啟計算機</button>
-    <Calculator ref="calculator" initial="250" container="hp" @give-result="result = $event" />
+    <CalculatorDialog ref="calculator" initial="250" container="hp" @give-result="result = $event" />
   </variant>
 </art>

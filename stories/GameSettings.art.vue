@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Gear from '../app/components/Gear.vue'
+import GameSettings from '../app/components/GameSettings.vue'
 import { useHealth, usePeople } from '../app/composables/rules'
 
 const health = useHealth()
@@ -39,8 +39,8 @@ const settings = definePlay(async ({ canvas, expect, user, waitFor }) => {
 })
 </script>
 
-<art title="Gear" category="Scoreboard">
+<art title="GameSettings" category="Scoreboard">
   <variant name="Default" default :play="settings">
-    <Gear />
+    <GameSettings />
   </variant>
 </art>

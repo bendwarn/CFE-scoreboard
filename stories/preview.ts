@@ -13,7 +13,7 @@ import './preview.css'
 
 export default async function setup(app: App) {
   const pinia = createPinia()
-  pinia.use(context => scoreboardHistory(context, serializer, false))
+  pinia.use((context) => scoreboardHistory(context, serializer, false))
   app.use(pinia)
   app.use(VueDigitAnimation)
   app.use(MotionPlugin)
@@ -21,7 +21,10 @@ export default async function setup(app: App) {
   const components = import.meta.glob<{ default: Component }>('../app/components/*.vue')
   for (const [path, load] of Object.entries(components)) {
     const name = path.split('/').pop()!.replace('.vue', '')
-    app.component('Lazy' + name[0]!.toUpperCase() + name.slice(1), defineAsyncComponent(load))
+    app.component(
+      'Lazy' + name[0]!.toUpperCase() + name.slice(1),
+      defineAsyncComponent(load),
+    )
   }
   await init()
 }

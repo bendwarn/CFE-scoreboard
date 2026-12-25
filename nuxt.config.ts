@@ -38,6 +38,7 @@ const pwa = definePwaConfig({
 })
 
 export default defineNuxtConfig({
+  compatibilityDate: 'latest',
   ssr: false,
   css: ['~/assets/icons.css'],
   runtimeConfig: {

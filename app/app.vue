@@ -1,8 +1,17 @@
 <template>
   <Title>CFE scoreboard</Title>
   <NuxtPwaManifest />
-  <LazyGameScoreboard />
+  <LazyGameScoreboard :build-version="buildVersion" @vue:mounted="refreshIfNeeded" />
 </template>
+
+<script setup lang="ts">
+const { buildVersion } = useRuntimeConfig().public
+const { $pwa } = useNuxtApp()
+
+function refreshIfNeeded() {
+  if ($pwa?.needRefresh) $pwa.updateServiceWorker()
+}
+</script>
 
 <style>
 body {

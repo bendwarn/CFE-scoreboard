@@ -1,8 +1,12 @@
 import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vitest/config'
 
+// Leave CPU capacity for Chromium and Nuxt alongside the test workers.
+const maxWorkers = '50%'
+
 export default defineConfig({
   test: {
+    maxWorkers,
     projects: [
       {
         test: {
@@ -25,6 +29,8 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'nuxt',
+          // defineVitestProject opts out of inheriting the root config.
+          maxWorkers,
           // These tests run without a Nitro server to generate the app manifest.
           environmentOptions: {
             nuxt: { overrides: { experimental: { appManifest: false } } },

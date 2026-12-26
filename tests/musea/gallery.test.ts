@@ -25,6 +25,13 @@ test('a preview can change health without reading or overwriting a saved game', 
     const dialog = page.locator('dialog[open]')
     for (const key of ['減號', '數字 2', '等於']) await dialog.getByLabel(key).click()
     await hp.getByText('248', { exact: true }).waitFor()
+    await page.getByRole('button', { name: '對戰設定' }).click()
+    await page.getByText('版本 Musea', { exact: true }).waitFor()
+    expect(
+      await page.evaluate(
+        async () => (await navigator.serviceWorker.getRegistrations()).length,
+      ),
+    ).toBe(0)
     expect(await page.evaluate(() => localStorage.getItem('health'))).toBe(saved)
   } finally {
     await browser.close()

@@ -18,7 +18,7 @@ export default defineConfig({
       watch: 'vp run typecheck --watch --preserveWatchOutput',
       verify: {
         dependsOn: ['lint:all', 'postinstall'],
-        command: ['vp run typecheck', 'vp run vt'],
+        command: ['vp run typecheck', 'vp test run'],
       },
     },
   },

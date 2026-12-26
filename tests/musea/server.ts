@@ -1,4 +1,4 @@
-import { createServer } from 'vite'
+import { createTest } from '@nuxt/test-utils/e2e'
 import type { TestProject } from 'vitest/node'
 
 declare module 'vitest' {
@@ -8,18 +8,18 @@ declare module 'vitest' {
 }
 
 export default async function setup(project: TestProject) {
-  const server = await createServer({
-    configFile: 'musea.config.ts',
-    // Musea skips its preview middleware in Vite's test mode.
-    mode: 'development',
-    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+  const server = createTest({
+    dev: true,
+    envName: 'musea',
+    // Only the child server needs Musea's middleware, which skips Vite test mode.
+    env: { VITEST: '' },
   })
   try {
-    await server.listen()
-    project.provide('museaURL', server.resolvedUrls!.local[0]!)
-    return () => server.close()
+    await server.beforeAll()
+    project.provide('museaURL', server.ctx.url!)
+    return server.afterAll
   } catch (error) {
-    await server.close()
+    await server.afterAll()
     throw error
   }
 }

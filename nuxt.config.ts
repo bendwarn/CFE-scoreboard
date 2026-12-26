@@ -1,4 +1,5 @@
 import { definePwaConfig } from '@vite-pwa/nuxt'
+import type { VizeNuxtOptions } from '@vizejs/nuxt'
 
 const pwa = definePwaConfig({
   generateSW: {
@@ -37,8 +38,40 @@ const pwa = definePwaConfig({
   },
 })
 
+// Nuxt's Vite root is app/, with stories/ alongside it.
+const gallery = {
+  lint: false,
+  musea: {
+    include: ['../stories/**/*.art.vue'],
+    previewSetup: '../stories/preview.ts',
+  },
+} satisfies Partial<VizeNuxtOptions>
+
 export default defineNuxtConfig({
   compatibilityDate: 'latest',
+  $env: {
+    musea: {
+      modules: [['@vizejs/nuxt', gallery]],
+      app: { baseURL: '/' },
+      buildDir: '.cache/musea',
+      dir: { public: 'stories/public' },
+      devtools: { enabled: false },
+      pwa: { disable: true, manifest: false },
+      runtimeConfig: { public: { persistScoreboard: false } },
+      // The preview loads UnoCSS itself, outside the Nuxt app.
+      unocss: { autoImport: false },
+      nitro: {
+        preset: 'node-server',
+        output: {
+          dir: '.cache/musea/output',
+          // Nitro clears its output on dev startup too.
+          publicDir: process.env.NODE_ENV === 'production' ? 'musea-static' : undefined,
+        },
+        // Include Musea's index.html redirect alongside the gallery and client assets.
+        publicAssets: [{ dir: '#build/dist/client' }],
+      },
+    },
+  },
   ssr: false,
   css: ['~/assets/icons.css'],
   runtimeConfig: {
@@ -69,11 +102,12 @@ export default defineNuxtConfig({
       ],
     },
   },
+  pwa,
   modules: [
     '@vueuse/nuxt',
     '@pinia/nuxt',
     '@unocss/nuxt',
-    ['@vite-pwa/nuxt', pwa],
+    '@vite-pwa/nuxt',
     '@nuxt/test-utils/module',
   ],
   hooks: {
@@ -96,7 +130,7 @@ export default defineNuxtConfig({
       ],
     },
     nodeTsConfig: {
-      include: ['../musea.config.ts', '../tests/musea/**/*.ts', '../tests/unit/**/*.ts'],
+      include: ['../tests/musea/**/*.ts', '../tests/unit/**/*.ts'],
     },
   },
   vite: {

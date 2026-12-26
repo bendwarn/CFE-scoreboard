@@ -1,0 +1,27 @@
+diff --git a/dist/detector-DhMhccq1.mjs b/dist/detector-DhMhccq1.mjs
+index bcd23ebd993b6a5e72def403896cb865710a6800..ac9e39ae57437bc1f4165537b5263f40e5fd25cd 100644
+--- a/dist/detector-DhMhccq1.mjs
++++ b/dist/detector-DhMhccq1.mjs
+@@ -7,7 +7,7 @@
+ */
+ import { n as __exportAll } from "./rolldown-runtime-C1vCxjx1.mjs";
+ import { t as BundlerNames } from "./utils-CoKZCXdC.mjs";
+-import { findPackageJSON } from "node:module";
++import * as nodeModule from "node:module";
+ import { readFileSync } from "node:fs";
+ import { getMajor, isGreaterThanOrEqual } from "verkit";
+ // src/build/builder/detector.ts
+@@ -16,9 +16,11 @@ const base = import.meta.url;
+ const VITE_PLUS_CORE_PKG_NAME = "@voidzero-dev/vite-plus-core";
+ function findPackageJSONSafe(specifier, basePath) {
+ 	try {
+-		return findPackageJSON(specifier, basePath);
++		if (typeof nodeModule.findPackageJSON === "function") return nodeModule.findPackageJSON(specifier, basePath);
++		return nodeModule.createRequire(basePath).resolve(`${specifier}/package.json`);
+ 	} catch (error) {
+-		if (error?.code === "ERR_MODULE_NOT_FOUND") return;
++		const code = error?.code;
++		if (code === "ERR_MODULE_NOT_FOUND" || code === "MODULE_NOT_FOUND") return;
+ 		throw error;
+ 	}
+ }

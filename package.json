@@ -2,12 +2,8 @@
   "private": true,
   "scripts": {
     "postinstall": "nuxt prepare",
-    "gen": "nuxt build",
-    "dev": "nuxt dev",
-    "lint": "vp run lint:all",
-    "vt": "vp test run",
-    "musea": "vp dev --config musea.config.ts --port 6006 --open /__musea__/",
-    "build-musea": "vp build --config musea.config.ts"
+    "musea": "nuxt dev --envName musea --port 6006 --open.url /__musea__/",
+    "build-musea": "nuxt build --envName musea"
   },
   "name": "cfe-scoreboard",
   "author": "bendwarn",
@@ -21,7 +17,7 @@
     "@types/node": "^26.6.12",
     "@unocss/nuxt": "^66.14.0",
     "@vite-pwa/nuxt": "^2.0.5",
-    "@vitejs/plugin-vue": "^6.1.2",
+    "@vizejs/nuxt": "^0.929.0",
     "@vizejs/vite-plugin": "^0.929.0",
     "@vizejs/vite-plugin-musea": "^0.929.0",
     "@vue/test-utils": "^2.6.0",
@@ -40,7 +36,6 @@
     "playwright-core": "^1.66.1",
     "tsrs": "^7.1.0",
     "unocss": "^66.14.0",
-    "unplugin-auto-import": "^21.1.0",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",

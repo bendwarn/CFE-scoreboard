@@ -82,7 +82,8 @@
 import { peopleLimits } from '../composables/rules'
 import { allreset, clearAllHistory } from '../composables/utils'
 
-const { buildVersion } = useRuntimeConfig().public
+defineProps<{ buildVersion: string }>()
+
 const people = usePeople()
 const menu = ref<HTMLDialogElement>()
 const titleId = useId()

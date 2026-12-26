@@ -33,6 +33,7 @@ describe('app undo/redo drag flow', () => {
     const undoSpy = vi.spyOn(hp, 'undo')
     const redoSpy = vi.spyOn(hp, 'redo')
     const wrapper = await mountSuspended(GameScoreboard, {
+      props: { buildVersion: 'test' },
       global: {
         stubs: {
           CalculatorDialog: { template: '<dialog />' },

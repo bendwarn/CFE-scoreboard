@@ -9,3 +9,10 @@ catalog:
 overrides:
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
+
+patchedDependencies:
+  # Remove when stopServer clears its 5s timeout after the Nuxt process exits.
+  '@nuxt/test-utils@4.5.0': patches/@nuxt__test-utils@4.5.0.patch
+  # Remove once Nuxt PWA ships both Bun fixes (https://github.com/vite-pwa/nuxt/issues/259).
+  '@unplugin-pwa/core@0.0.10': patches/@unplugin-pwa__core@0.0.10.patch
+  '@vite-pwa/workbox-build@8.0.15': patches/@vite-pwa__workbox-build@8.0.15.patch

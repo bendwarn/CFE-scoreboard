@@ -11,6 +11,6 @@ const mounted = definePlay(async ({ canvas, waitFor, expect }) => {
 
 <art title="完整記分板" category="Scoreboard">
   <variant name="Default" default :play="mounted">
-    <GameScoreboard />
+    <GameScoreboard build-version="Musea" />
   </variant>
 </art>

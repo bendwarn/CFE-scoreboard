@@ -1,0 +1,28 @@
+diff --git a/dist/resolve-inspector-dist.mjs b/dist/resolve-inspector-dist.mjs
+index a3c9636b3c858b9d31d08abfa3954b22deb02892..113209f299ea119cf36f57b860f56af1bbc66677 100644
+--- a/dist/resolve-inspector-dist.mjs
++++ b/dist/resolve-inspector-dist.mjs
+@@ -5,7 +5,7 @@
+ 
+   https://github.com/userquin/quini-pwa-monorepo/blob/main/LICENSE.
+ */
+-import { createRequire, findPackageJSON } from "node:module";
++import * as nodeModule from "node:module";
+ import { dirname, resolve } from "node:path";
+ // src/resolve-inspector-dist.ts
+ /**
+@@ -14,10 +14,11 @@ import { dirname, resolve } from "node:path";
+ function resolveInspectorDist() {
+ 	let inspectorJSON;
+ 	try {
+-		inspectorJSON = findPackageJSON("@unplugin-pwa/inspector", import.meta.url);
+-	} catch {
++		inspectorJSON = nodeModule.findPackageJSON?.("@unplugin-pwa/inspector", import.meta.url);
++	} catch {}
++	if (!inspectorJSON) {
+ 		try {
+-			inspectorJSON = createRequire(import.meta.url).resolve("@unplugin-pwa/inspector/package.json");
++			inspectorJSON = nodeModule.createRequire(import.meta.url).resolve("@unplugin-pwa/inspector/package.json");
+ 		} catch {}
+ 	}
+ 	return inspectorJSON ? resolve(dirname(inspectorJSON), "dist") : void 0;

@@ -1,0 +1,31 @@
+diff --git a/dist/server-7176fc4d.mjs b/dist/server-7176fc4d.mjs
+index f04d31308d1d04a6c18809cd47791d63433440ef..456dce66910d6b368ce1e78f76d0740e08842193 100644
+--- a/dist/server-7176fc4d.mjs
++++ b/dist/server-7176fc4d.mjs
+@@ -257,18 +257,22 @@ async function stopServer() {
+ 	if (!proc) return;
+ 	ctx.serverProcess = void 0;
+ 	const exited = Promise.resolve(proc).then(() => {}, () => {});
+-	const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
++	const waitForExit = () => {
++		let timer;
++		const timeout = new Promise((resolve) => { timer = setTimeout(resolve, 5e3); });
++		return Promise.race([exited, timeout]).finally(() => clearTimeout(timer));
++	};
+ 	const pid = proc.pid;
+ 	if (isWindows && pid !== void 0) {
+ 		killProcessTree(pid);
+-		await Promise.race([exited, sleep(5e3)]);
++		await waitForExit();
+ 		return;
+ 	}
+ 	proc.kill();
+-	await Promise.race([exited, sleep(5e3)]);
++	await waitForExit();
+ 	if (proc.exitCode == null) {
+ 		proc.kill("SIGKILL");
+-		await Promise.race([exited, sleep(5e3)]);
++		await waitForExit();
+ 	}
+ }
+ /**

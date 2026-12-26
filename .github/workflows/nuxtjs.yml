@@ -42,7 +42,7 @@ jobs:
         run: vp run verify
 
       - name: Build Nuxt site
-        run: BUILD_VERSION="$(TZ=Asia/Taipei date +'%Y/%m/%d %H')" vp run gen
+        run: BUILD_VERSION="$(TZ=Asia/Taipei date +'%Y/%m/%d %H')" vp exec nuxt build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

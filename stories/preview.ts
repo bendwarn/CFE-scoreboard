@@ -1,5 +1,5 @@
 /// <reference types="@vizejs/vite-plugin-musea/client" />
-import { defineAsyncComponent, type App, type Component } from 'vue'
+import type { App } from 'vue'
 import { createPinia } from 'pinia'
 import { MotionPlugin } from '@vueuse/motion'
 import VueDigitAnimation from 'vue-digit-animation'
@@ -18,13 +18,5 @@ export default async function setup(app: App) {
   app.use(VueDigitAnimation)
   app.use(MotionPlugin)
   resetScoreboard()
-  const components = import.meta.glob<{ default: Component }>('../app/components/*.vue')
-  for (const [path, load] of Object.entries(components)) {
-    const name = path.split('/').pop()!.replace('.vue', '')
-    app.component(
-      'Lazy' + name[0]!.toUpperCase() + name.slice(1),
-      defineAsyncComponent(load),
-    )
-  }
   await init()
 }

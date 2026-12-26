@@ -43,13 +43,18 @@
       @req-cal="showCal"
     />
     <LazyTheField class="absolute right-0 lg:right-auto" />
-    <LazyGameSettings class="absolute left-0 lg:bottom-0 lg:left-auto" />
+    <LazyGameSettings
+      :build-version="buildVersion"
+      class="absolute left-0 lg:bottom-0 lg:left-auto"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { noop, find } from 'lodash-es'
 import { historyDragKey, type HistoryDragEvent } from '../utils/history-drag'
+
+defineProps<{ buildVersion: string }>()
 
 const calnum = ref('')
 const container = ref('')
@@ -114,12 +119,6 @@ provide(historyDragKey, (target) => {
   target.on('dragend', onDragEnd)
 })
 
-onMounted(() => {
-  const { $pwa } = useNuxtApp()
-  if ($pwa?.needRefresh) {
-    $pwa.updateServiceWorker()
-  }
-})
 onBeforeUnmount(() => {
   drags.clear()
 })

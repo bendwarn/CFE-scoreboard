@@ -41,6 +41,6 @@ const settings = definePlay(async ({ canvas, expect, user, waitFor }) => {
 
 <art title="GameSettings" category="Scoreboard">
   <variant name="Default" default :play="settings">
-    <GameSettings />
+    <GameSettings build-version="Musea" />
   </variant>
 </art>

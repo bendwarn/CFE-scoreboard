@@ -65,6 +65,29 @@ describe('rules stores', () => {
     expect(spirit.enemy[1]!.point).toBe(0)
   })
 
+  it.each([
+    [element.metal, 2, 6],
+    [element.fire, 1, 3],
+    [element.water, 1, 3],
+    [element.earth, 2, 6],
+    [element.wood, 2, 6],
+  ])('charges spirit %i only when it can pay the skill cost', (type, first, second) => {
+    const spirits = useSpirit()
+    const side = 'friend' as opponent
+    const spirit = spirits[side][1]!
+    spirit.type = type
+    spirit.point = second
+    spirits.useSkill(side, 1, 0)
+    expect(spirit.point).toBe(second - first)
+
+    spirits.useSkill(side, 1, 1)
+    expect(spirit.point).toBe(second - first)
+
+    spirit.point = second
+    spirits.useSkill(side, 1, 1)
+    expect(spirit.point).toBe(0)
+  })
+
   it('keeps valid values when saved health, shields or field data are damaged', () => {
     const hp = useHealth()
     hp.reset()

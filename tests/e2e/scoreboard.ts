@@ -10,9 +10,9 @@ export async function newScoreboardPage() {
   return page
 }
 
-export async function openScoreboard() {
+export async function openScoreboard(url = './') {
   const page = await newScoreboardPage()
-  await page.goto('./', { waitUntil: 'hydration' })
+  await page.goto(url, { waitUntil: 'hydration' })
   page.setDefaultTimeout(6000)
   return page
 }

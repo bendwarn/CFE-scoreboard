@@ -1,16 +1,26 @@
 <template>
-  <div class="spirit relative w-full justify-between text-4xl" ref="spref">
-    <span
-      class="icon icon-circle-minus"
-      :class="{
-        'rounded-sm border-dashed text-red-700 transition-all duration-200': point,
-      }"
-      @click="point && spirit[pos][index]!.point--"
-    />
-    <OnClickOutside @trigger="modal" class="relative">
+  <div
+    ref="spref"
+    class="spirit @container relative w-full justify-evenly gap-0.5 px-0.5 text-4xl"
+  >
+    <div v-if="spirit.point" class="w-6 flex-col gap-0.5 @[7.5rem]:contents">
+      <button
+        v-for="({ name, cost }, i) in spiritSkills[spirit.type]"
+        :key="name"
+        type="button"
+        :title="name"
+        :aria-label="`${name}，消耗 ${cost} 點靈力`"
+        :disabled="spirit.point < cost"
+        class="aspect-square w-9 max-w-full cursor-pointer rounded-full bg-red-700 text-base font-bold text-white tabular-nums enabled:hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-900 disabled:cursor-default disabled:bg-black/10 disabled:text-gray-600"
+        @click="spirits.useSkill(pos, index, i)"
+      >
+        −{{ cost }}
+      </button>
+    </div>
+    <OnClickOutside @trigger="modal" class="relative min-w-0">
       <span
         class="icon icon-ghost"
-        :class="elementFill[point ? type : 5]"
+        :class="elementFill[spirit.point ? spirit.type : 5]"
         @click="throttleToggle()"
       />
       <div class="absolute left-1/2 z-10">
@@ -33,13 +43,20 @@
         </transition-group>
       </div>
     </OnClickOutside>
-    <digit-wheel v-show="point" size="5xl" :digit="point" :duration="500"></digit-wheel>
-    <span
-      class="icon icon-circle-plus"
-      :class="{
-        'rounded-sm border-dashed text-green-400 transition-all duration-200': point,
-      }"
-      @click="point && spirit[pos][index]!.point++"
+    <digit-wheel
+      v-show="spirit.point"
+      class="shrink-0"
+      size="4xl"
+      :digit="spirit.point"
+      :duration="500"
+    />
+    <button
+      v-if="spirit.point"
+      type="button"
+      class="icon icon-circle-plus cursor-pointer text-green-400 disabled:cursor-default disabled:text-gray-600 disabled:opacity-50"
+      aria-label="增加 1 點靈力"
+      :disabled="spirit.point >= maxSpiritPoints"
+      @click="spirit.point++"
     />
   </div>
 </template>
@@ -49,11 +66,10 @@ import interact from 'interactjs'
 import { historyDragKey } from '../utils/history-drag'
 import { OnClickOutside } from '@vueuse/components'
 
-const props = defineProps<{ pos: opponent; index: element }>()
+const props = defineProps<{ pos: opponent; index: number }>()
 const spref = ref()
-const spirit = useSpirit()
-const type = computed(() => spirit[props.pos][props.index]!.type)
-const point = computed(() => spirit[props.pos][props.index]!.point)
+const spirits = useSpirit()
+const spirit = computed(() => spirits[props.pos][props.index]!)
 const registerHistoryDrag = inject(historyDragKey, () => {})
 
 const [show, toggle] = useToggle()
@@ -73,8 +89,8 @@ const modal = () => {
   }
 }
 const assignSpirit = (i: element) => {
-  spirit[props.pos][props.index]!.type = i
-  spirit[props.pos][props.index]!.point = 2
+  spirit.value.type = i
+  spirit.value.point = 2
   throttleToggle()
 }
 onMounted(() => {

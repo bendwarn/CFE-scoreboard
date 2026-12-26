@@ -2,7 +2,7 @@
 
 The EOS rotating gear's embedded animation was removed and replaced with a CSS animation.
 
-- `circle-minus.svg`, `circle-plus.svg`: [Akar Icons](https://github.com/artcoholic/akar-icons) by Arturo Wibawa, [MIT](akar-icons.txt).
+- `circle-plus.svg`: [Akar Icons](https://github.com/artcoholic/akar-icons) by Arturo Wibawa, [MIT](akar-icons.txt).
 - `ghost.svg`: [IconPark](https://github.com/bytedance/IconPark) by ByteDance, [Apache-2.0](iconpark.txt).
 - `tiger.svg`, `mountain.svg`: [Emoji One (Monotone)](https://github.com/EmojiTwo/emojitwo) by Emoji One, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - `phoenix.svg`, `water.svg`, `gear.svg`: [Font Awesome](https://github.com/FortAwesome/Font-Awesome) by Dave Gandy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

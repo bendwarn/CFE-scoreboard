@@ -2,9 +2,10 @@ import { definePwaConfig } from '@vite-pwa/nuxt'
 import type { VizeNuxtOptions } from '@vizejs/nuxt'
 
 const pwa = definePwaConfig({
+  // The scoreboard controls when a newly activated worker may reload the page.
+  client: { registerPlugin: false },
   generateSW: {
     clientsClaim: true,
-    // Let the next manual reload use an installed update even if other tabs stay open.
     skipWaiting: true,
     // Nuxt rewrites other HTML entries to extensionless URLs during precaching.
     globPatterns: [

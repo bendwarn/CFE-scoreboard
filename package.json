@@ -9,7 +9,6 @@
   "author": "bendwarn",
   "description": "A board recording information about playing the card game of chinese five elements. 五行戰鬥牌計算機。",
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
   "devDependencies": {
     "@nuxt/test-utils": "^4.5.0",
     "@pinia/nuxt": "^1.0.4",

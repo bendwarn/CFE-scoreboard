@@ -7,9 +7,6 @@
   mask: var(--icon) no-repeat center / 100% 100%;
 }
 
-.icon-circle-minus {
-  --icon: url('./icons/circle-minus.svg');
-}
 .icon-circle-plus {
   --icon: url('./icons/circle-plus.svg');
 }

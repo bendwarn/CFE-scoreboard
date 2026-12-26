@@ -9,9 +9,32 @@ const activate = () => {
   spirit.point = 3
 }
 const empty = definePlay(({ expect }) => expect(spirit.point).toBe(0))
-const active = definePlay(({ expect }) => {
+const active = definePlay(async ({ canvas, user, expect }) => {
   expect(spirit.type).toBe(element.fire)
   expect(spirit.point).toBe(3)
+
+  const increase = canvas.getByRole('button', { name: '增加 1 點靈力' })
+  for (let i = 0; i < 3; i++) await user.click(increase)
+  expect(spirit.point).toBe(6)
+  expect(increase).toHaveAttribute('disabled')
+
+  await user.click(canvas.getByRole('button', { name: '絢爛，消耗 3 點靈力' }))
+  expect(spirit.point).toBe(3)
+  expect(increase).not.toHaveAttribute('disabled')
+})
+const skillCosts = definePlay(async ({ canvas, user, expect }) => {
+  const button = (name: string) => canvas.getByRole('button', { name })
+  const glow = button('螢光，消耗 1 點靈力')
+  const blaze = button('絢爛，消耗 3 點靈力')
+  expect(glow).toHaveTextContent('−1')
+  expect(blaze).toHaveTextContent('−3')
+  await user.click(glow)
+  expect(spirit.point).toBe(2)
+  expect(blaze).toHaveAttribute('disabled')
+  await user.click(button('增加 1 點靈力'))
+  await user.click(blaze)
+  expect(spirit.point).toBe(0)
+  expect(canvas.queryByRole('button', { name: /消耗/ })).toBe(null)
 })
 const menuTransition = definePlay((ctx) => {
   const icons = ctx.canvas.querySelectorAll('.spirit .icon-ghost')
@@ -53,6 +76,11 @@ const menuFollowsSpirit = definePlay(async ({ canvas, user, expect, waitFor }) =
   </variant>
   <variant name="Active" :play="active">
     <div style="width: min(280px, 80vw); padding: 70px 0">
+      <SpiritCounter :pos="opponent.friend" :index="0" @vue:before-mount="activate" />
+    </div>
+  </variant>
+  <variant name="SkillCosts" :play="skillCosts">
+    <div style="width: 100px; padding: 70px 0">
       <SpiritCounter :pos="opponent.friend" :index="0" @vue:before-mount="activate" />
     </div>
   </variant>

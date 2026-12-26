@@ -152,20 +152,51 @@ export const useField = defineStore('field', {
   },
 })
 
+// https://www.cfecards.org/rule/latest/jing-ling
+export const maxSpiritPoints = 6
+
+export const spiritSkills = {
+  [element.metal]: [
+    { name: '飛刃', cost: 2 },
+    { name: '劍雨', cost: 6 },
+  ],
+  [element.fire]: [
+    { name: '螢光', cost: 1 },
+    { name: '絢爛', cost: 3 },
+  ],
+  [element.water]: [
+    { name: '川流', cost: 1 },
+    { name: '浩瀚', cost: 3 },
+  ],
+  [element.earth]: [
+    { name: '石盾', cost: 2 },
+    { name: '岩壁', cost: 6 },
+  ],
+  [element.wood]: [
+    { name: '芬芳', cost: 2 },
+    { name: '綻放', cost: 6 },
+  ],
+} as const
+
 export const useSpirit = defineStore('spirit', {
   state: () => {
     const people = usePeople()
     const enemy: spiritRecord[] = Array.from({ length: people.count }, () => ({
-      point: useClamp(0, 0, 6),
+      point: useClamp(0, 0, maxSpiritPoints),
       type: 0,
     }))
     const friend: spiritRecord[] = Array.from({ length: people.count }, () => ({
-      point: useClamp(0, 0, 6),
+      point: useClamp(0, 0, maxSpiritPoints),
       type: 0,
     }))
     return { enemy, friend }
   },
   actions: {
+    useSkill(pos: opponent, index: number, skillIndex: number) {
+      const spirit = this[pos][index]!
+      const skill = spiritSkills[spirit.type][skillIndex]
+      if (skill && spirit.point >= skill.cost) spirit.point -= skill.cost
+    },
     parse(saved: Snapshot) {
       for (const side of sides) {
         this[side].forEach((spirit, i) => {

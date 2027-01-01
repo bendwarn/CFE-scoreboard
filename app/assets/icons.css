@@ -34,3 +34,26 @@
 .icon-star {
   --icon: url('./icons/star.svg');
 }
+
+.element-menu-option {
+  transition-delay: var(--option-delay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .element-menu-open .element-menu-option > .icon {
+    animation: element-menu-shake 360ms ease-in-out calc(var(--option-delay) + 100ms)
+      infinite;
+  }
+}
+
+@keyframes element-menu-shake {
+  20%,
+  60% {
+    transform: translateX(-2px) rotate(-7deg);
+  }
+
+  40%,
+  80% {
+    transform: translateX(2px) rotate(7deg);
+  }
+}

@@ -1,9 +1,3 @@
-export enum countChange {
-  decrease = -1,
-  initial,
-  increase,
-}
-
 const positionStores = () => [
   useHealth(),
   useShield(),

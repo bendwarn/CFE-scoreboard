@@ -26,46 +26,74 @@
         ><span class="text-lg leading-none">↑</span>拖到該側下一步</span
       >
     </div>
-    <LazyCalculatorDialog
-      :initial="calnum"
-      :container="container"
-      @give-result="updateHandler"
-      ref="dialog"
+    <CalculatorDialog ref="dialog" @apply-score="applyScore" />
+    <QuickCalculatorDialog
+      v-if="quickCalculator"
+      ref="quickDialog"
+      @apply-score="applyScore"
     />
-    <LazyTeamDashboard
+    <TeamDashboard
       :pos="'enemy' as opponent"
       class="h-1/2 w-full rotate-180 border-t-2 border-black lg:h-full lg:flex-1 lg:rotate-0 lg:border-t-0 lg:border-r-2"
       @req-cal="showCal"
     />
-    <LazyTeamDashboard
+    <TeamDashboard
       :pos="'friend' as opponent"
       class="h-1/2 w-full border-t-2 border-black lg:h-full lg:flex-1 lg:border-t-0 lg:border-l-2"
       @req-cal="showCal"
     />
-    <LazyTheField class="absolute right-0 lg:right-auto" />
-    <LazyGameSettings
+    <TheField class="absolute right-0 lg:right-auto" />
+    <GameSettings
+      v-model:quick-calculator="quickCalculator"
       :build-version="buildVersion"
       class="absolute left-0 lg:bottom-0 lg:left-auto"
     />
+    <span
+      v-if="dialog?.loading"
+      role="status"
+      class="pointer-events-none absolute left-18 z-10 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1 text-sm text-amber-950 shadow lg:bottom-4 lg:left-[calc(50%+2.5rem)]"
+    >
+      <span class="icon icon-gear motion-safe:animate-spin" aria-hidden="true" />
+      載入計算機…
+    </span>
+    <ScoreChangeNumbers ref="scoreChangeNumbers" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { noop, find } from 'lodash-es'
+import { find } from 'lodash-es'
+import type { ScoreDialog, ScoreEdit, ScoreRequest } from '../lib/score-calculation'
 import { historyDragKey, type HistoryDragEvent } from '../utils/history-drag'
 
 defineProps<{ buildVersion: string }>()
 
-const calnum = ref('')
-const container = ref('')
-const dialog = ref()
-type CalculationHandler = (value: string) => void
-const updateHandler = ref<CalculationHandler>(noop)
-const showCal = (initial: number, category: string, handler: CalculationHandler) => {
-  calnum.value = `${initial}`
-  container.value = category
-  updateHandler.value = handler
-  unrefElement(dialog).showModal()
+const dialog = ref<ScoreDialog & { loading: boolean }>()
+const quickDialog = ref<ScoreDialog>()
+const scoreChangeNumbers = ref<{
+  show: (target: HTMLElement, points: number, critical: boolean) => void
+}>()
+const quickCalculator = useLocalStorage('quick-calculator', false)
+let activeRequest: ScoreRequest | undefined
+
+function showCal(request: ScoreRequest) {
+  const calculator = quickCalculator.value ? quickDialog.value : dialog.value
+  if (!calculator) return
+
+  activeRequest = request
+  calculator.open(request.input)
+}
+
+function applyScore(edit: ScoreEdit) {
+  const request = activeRequest
+  if (!request) return
+
+  activeRequest = undefined
+  const points = request.apply(edit)
+  scoreChangeNumbers.value?.show(
+    request.target,
+    points,
+    edit.kind === 'change' && edit.critical,
+  )
 }
 
 const rules = {

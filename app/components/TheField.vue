@@ -7,7 +7,7 @@
     <div class="h-full w-full" :class="text" @click="clickIcon">
       <span v-if="font" class="icon" :class="font" />
     </div>
-    <OnClickOutside @trigger="modal">
+    <div :class="{ 'element-menu-open': show }">
       <transition-group
         enter-from-class="opacity-0 !translate-none"
         leave-to-class="opacity-0 !translate-none"
@@ -18,20 +18,21 @@
           v-show="show"
           v-for="(n, i) in 5"
           :key="i"
-          class="absolute left-0 z-10 h-16 w-16 rounded-xl"
-          :class="[elementBG[i], elementStroke[i], transform[i], delay[i]]"
+          class="element-menu-option absolute left-0 z-10 h-16 w-16 rounded-xl"
+          :class="[elementBG[i], elementStroke[i], transform[i]]"
+          :style="{ '--option-delay': `${i * 100}ms` }"
           @click="assignField(i)"
         >
-          <span class="icon" :class="fontmap[i]" /></div
-      ></transition-group>
-    </OnClickOutside>
+          <span class="icon" :class="fontmap[i]" />
+        </div>
+      </transition-group>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { isNil } from 'lodash-es'
 import interact from 'interactjs'
-import { OnClickOutside } from '@vueuse/components'
 import { historyDragKey } from '../utils/history-drag'
 
 const fontmap = [
@@ -45,12 +46,11 @@ const fontmap = [
 const fieldref = ref()
 const registerHistoryDrag = inject(historyDragKey, () => {})
 const field = useField()
-const [show, toggle] = useToggle()
-const throttleToggle = useThrottleFn(toggle, 50, false)
+const { show, toggle, close } = useElementMenu()
+onClickOutside(fieldref, close)
 const font = computed(() => fontmap[field.field ?? 5])
 const bg = computed(() => elementBG[field.field ?? 5])
 const text = computed(() => elementStroke[field.field ?? 5])
-const delay = ['', 'delay-100', 'delay-200', 'delay-300', 'delay-400']
 const transform = [
   '-translate-y-16',
   '-translate-x-16 -translate-y-16',
@@ -63,17 +63,12 @@ const clickIcon = () => {
   if (!isNil(field.field)) {
     field.field = null
   } else {
-    throttleToggle()
-  }
-}
-const modal = () => {
-  if (show.value) {
-    throttleToggle()
+    toggle()
   }
 }
 const assignField = (i: element) => {
   field.field = i
-  throttleToggle()
+  close()
 }
 onMounted(() => {
   const target = interact(unrefElement(fieldref)).draggable(true)

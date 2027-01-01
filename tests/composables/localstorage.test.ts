@@ -43,4 +43,48 @@ describe('localstorage', () => {
     expect(p.count).toBe(2)
     expect(checkLocal('people')).toHaveProperty('source.count', 2)
   })
+
+  it('skips damaged entries in both stacks and keeps the valid steps in order', async () => {
+    const step = (count: number) => ({ snapshot: stringify({ count }), timestamp: count })
+    const damaged = [
+      null,
+      { snapshot: 'bad flatted', timestamp: 1 },
+      { snapshot: stringify([]), timestamp: 2 },
+      { snapshot: stringify({ count: '3' }), timestamp: 3 },
+      { snapshot: stringify({ count: 4 }), timestamp: '4' },
+    ]
+    localStorage.setItem(
+      'people',
+      stringify({
+        source: { count: 5 },
+        undoStack: [...damaged, step(4), damaged[0], step(3)],
+        redoStack: [...damaged, step(6), damaged[0], step(7)],
+      }),
+    )
+
+    const people = usePeople()
+    for (const count of [6, 7]) {
+      expect(people.canRedo).toBe(true)
+      people.redo()
+      expect(people.count).toBe(count)
+    }
+    expect(people.canRedo).toBe(false)
+    for (const count of [6, 5, 4, 3]) {
+      expect(people.canUndo).toBe(true)
+      people.undo()
+      expect(people.count).toBe(count)
+    }
+    expect(people.canUndo).toBe(false)
+    await nextTick()
+    expect(checkLocal('people')).toMatchObject({
+      source: { count: 3 },
+      undoStack: [],
+      redoStack: [
+        step(4),
+        { snapshot: stringify({ count: 5 }), timestamp: expect.any(Number) },
+        step(6),
+        step(7),
+      ],
+    })
+  })
 })

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex-col">
+  <div class="relative flex-col">
     <div
       class="hp relative h-1/5 w-11/12 touch-none items-end overflow-hidden rounded-b-xl border-x-2 border-b-2 border-black bg-red-100 text-5xl text-red-600 shadow-xl lg:items-center"
       :class="hpBorder"
@@ -11,7 +11,7 @@
       ></div>
       <span class="relative">{{ hptrans }}</span>
     </div>
-    <div class="relative h-4/5 w-4/5 touch-none items-stretch" ref="team">
+    <div class="relative h-4/5 w-4/5 touch-none items-stretch">
       <div
         v-for="(n, i) in people.count"
         :key="i"
@@ -23,10 +23,9 @@
         >
           <div v-show="shtrans[i]">{{ shtrans[i]?.toFixed() }}</div>
         </div>
-        <LazySpiritCounter :pos="pos" :index="i" class="-mt-14" />
-        <LazyStarPersonal :pos="pos" :index="i" />
+        <SpiritCounter :pos="pos" :index="i" />
+        <StarPersonal :pos="pos" :index="i" />
       </div>
-      <LazyStarTeam :pos="pos" class="absolute bottom-20" />
     </div>
     <div class="absolute z-20 flex-col" v-show="show" v-motion-roll-visible-bottom>
       <p>計算結果為 NaN</p>
@@ -36,24 +35,17 @@
 
 <script lang="ts" setup>
 import interact from 'interactjs'
-import { map, isNaN } from 'lodash-es'
+import { map } from 'lodash-es'
 import { historyDragKey } from '../utils/history-drag'
+import type { ScoreInput, ScoreEdit, ScoreRequest } from '../lib/score-calculation'
 
 const props = defineProps<{ pos: opponent }>()
-const emit = defineEmits<{
-  (
-    event: 'reqCal',
-    initial: number,
-    category: string,
-    handler: (value: string) => void,
-  ): void
-}>()
+const emit = defineEmits<{ reqCal: [request: ScoreRequest] }>()
 const people = usePeople()
 const hp = useHealth()
 const shield = useShield()
 const hpBorder = ref('')
 const hpref = ref()
-const team = ref()
 const shieldrefs = useTemplateRefsList()
 const registerHistoryDrag = inject(historyDragKey, () => {})
 
@@ -65,9 +57,35 @@ const shtrans = useTransition(shpoints)
 
 const show = autoResetRef(false, 2000)
 
-let pinchActivated = countChange.initial
+function applyCalculation(points: Ref<number>, edit: ScoreEdit): number {
+  const before = points.value
+  if (!Number.isFinite(before)) return 0
+
+  const result = edit.kind === 'total' ? edit.points : before + edit.points
+  if (!Number.isFinite(result)) {
+    show.value = true
+    return 0
+  }
+
+  points.value = result
+  return points.value - before
+}
+
+function requestCalculation(
+  category: ScoreInput['category'],
+  target: HTMLElement,
+  points: () => Ref<number>,
+) {
+  emit('reqCal', {
+    input: { initial: points().value, category },
+    target,
+    apply: (edit) => applyCalculation(points(), edit),
+  })
+}
+
 onMounted(() => {
-  const hpTarget = interact(unrefElement(hpref))
+  const healthBar = unrefElement(hpref)
+  const hpTarget = interact(healthBar)
     .draggable(true)
     .dropzone({
       accept: '.hp',
@@ -85,38 +103,9 @@ onMounted(() => {
       },
     })
     .on('click', () => {
-      emit('reqCal', hp[props.pos], 'hp', (payload: string) => {
-        if (isNaN(+payload)) {
-          show.value = true
-        } else {
-          hp[props.pos] = +payload
-        }
-      })
+      requestCalculation('hp', healthBar, () => hpoint)
     })
   registerHistoryDrag(hpTarget)
-  interact(unrefElement(team)).gesturable({
-    onmove({ scale }) {
-      if (1.5 < scale && pinchActivated < countChange.increase) {
-        pinchActivated++
-        navigator.vibrate?.(200)
-        people.count++
-        allreset()
-      } else if (scale < 0.5 && countChange.decrease < pinchActivated) {
-        pinchActivated--
-        navigator.vibrate?.(200)
-        people.count--
-        allreset()
-      } else if (0.5 < scale && scale < 1.5 && countChange.initial !== pinchActivated) {
-        people.count -= pinchActivated
-        allreset()
-        navigator.vibrate?.(200)
-        pinchActivated = countChange.initial
-      }
-    },
-    onend() {
-      pinchActivated = countChange.initial
-    },
-  })
   watch(
     () => people.count,
     (_count, _previous, onCleanup) => {
@@ -127,13 +116,7 @@ onMounted(() => {
         const target = interact(ele)
           .draggable(true)
           .on('click', () => {
-            emit('reqCal', shield[props.pos][i]!, 'sp', (sh: string) => {
-              if (isNaN(+sh)) {
-                show.value = true
-              } else {
-                shield[props.pos][i] = +sh
-              }
-            })
+            requestCalculation('shield', ele, () => toRef(shield[props.pos], i))
           })
         registerHistoryDrag(target)
       })
@@ -144,6 +127,5 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   interact(unrefElement(hpref)).unset()
-  interact(unrefElement(team)).unset()
 })
 </script>

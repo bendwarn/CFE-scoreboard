@@ -64,10 +64,10 @@ describe.skipIf(process.env.VITEST_MODE === 'WATCH')('PWA updates', () => {
     expect(await update.count()).toBe(0)
   })
 
-  it('notices a worker that took control before the scoreboard mounted', async () => {
+  it('notices a worker update during calculator preload', async () => {
     const { page, publish, label } = await openInstalledScoreboard()
     await page.addInitScript(() => {
-      // Hold calculator startup for just the first navigation.
+      // Hold the calculator preload for just the first navigation.
       if (sessionStorage.getItem('held')) return
       sessionStorage.setItem('held', 'true')
       const activated = new Promise((resolve) => {
@@ -107,5 +107,11 @@ describe.skipIf(process.env.VITEST_MODE === 'WATCH')('PWA updates', () => {
     await expect.poll(label).toBe('版本 B')
     await hp.getByText('248', { exact: true }).waitFor()
     expect(await update.count()).toBe(0)
+
+    await hp.click()
+    await calculator.getByLabel('減號').click()
+    await calculator.getByLabel('數字 2').click()
+    await calculator.getByLabel('等於').click()
+    await hp.getByText('246', { exact: true }).waitFor()
   })
 })

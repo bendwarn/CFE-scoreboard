@@ -17,13 +17,13 @@
         −{{ cost }}
       </button>
     </div>
-    <OnClickOutside @trigger="modal" class="relative min-w-0">
+    <OnClickOutside @trigger="close" class="relative min-w-0">
       <span
         class="icon icon-ghost"
         :class="elementFill[spirit.point ? spirit.type : 5]"
-        @click="throttleToggle()"
+        @click="toggle()"
       />
-      <div class="absolute left-1/2 z-10">
+      <div class="absolute left-1/2 z-10" :class="{ 'element-menu-open': show }">
         <transition-group
           enter-from-class="opacity-0 !translate-none"
           leave-to-class="opacity-0 !translate-none"
@@ -34,8 +34,9 @@
             v-show="show"
             v-for="(n, i) in 5"
             :key="i"
-            class="absolute h-12 w-12"
-            :class="[elementFill[i], transform[i], delay[i]]"
+            class="element-menu-option absolute h-12 w-12"
+            :class="[elementFill[i], transform[i]]"
+            :style="{ '--option-delay': `${i * 100}ms` }"
             @click="assignSpirit(i)"
           >
             <span class="icon icon-ghost" />
@@ -72,9 +73,7 @@ const spirits = useSpirit()
 const spirit = computed(() => spirits[props.pos][props.index]!)
 const registerHistoryDrag = inject(historyDragKey, () => {})
 
-const [show, toggle] = useToggle()
-const throttleToggle = useThrottleFn(toggle, 50, false)
-const delay = ['', 'delay-100', 'delay-200', 'delay-300', 'delay-400']
+const { show, toggle, close } = useElementMenu()
 const transform = [
   '-translate-y-10',
   '-translate-x-10 -translate-y-10',
@@ -83,15 +82,10 @@ const transform = [
   'translate-y-10',
 ]
 
-const modal = () => {
-  if (show.value) {
-    throttleToggle()
-  }
-}
 const assignSpirit = (i: element) => {
   spirit.value.type = i
   spirit.value.point = 2
-  throttleToggle()
+  close()
 }
 onMounted(() => {
   registerHistoryDrag(interact(unrefElement(spref)).draggable(true))

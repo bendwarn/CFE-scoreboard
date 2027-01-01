@@ -23,6 +23,7 @@ interface shieldRecord {
 }
 interface starRecord {
   type?: element
+  summoner?: number
   summoned: boolean[][]
 }
 interface spiritRecord {
@@ -41,16 +42,23 @@ const readSlot = (slots: unknown, index: number | string) =>
   isRecord(slots) ? slots[index] : undefined
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
+const isPlayerCount = (value: unknown): value is number =>
+  isNumber(value) && Number.isInteger(value)
 const isElement = (value: unknown): value is element =>
   isNumber(value) && element[value] !== undefined
+const isField = (value: unknown): value is element | null =>
+  value === null || isElement(value)
 
 export const usePeople = defineStore('people', {
   state: () => {
     return { count: useClamp(2, peopleLimits.min, peopleLimits.max) }
   },
   actions: {
+    canRestore(saved: Snapshot) {
+      return isPlayerCount(saved.count)
+    },
     parse(saved: Snapshot) {
-      if (isNumber(saved.count) && Number.isInteger(saved.count)) this.count = saved.count
+      if (isPlayerCount(saved.count)) this.count = saved.count
     },
   },
 })
@@ -67,6 +75,9 @@ export const useHealth = defineStore('health', {
   actions: {
     swap() {
       ;[this.enemy, this.friend] = [this.friend, this.enemy]
+    },
+    canRestore(saved: Snapshot) {
+      return sides.some((side) => isNumber(saved[side]))
     },
     parse(saved: Snapshot) {
       for (const side of sides) {
@@ -91,6 +102,12 @@ export const useShield = defineStore('shield', {
     }
   },
   actions: {
+    canRestore(saved: Snapshot) {
+      return sides.some((side) => {
+        const slots = saved[side]
+        return isRecord(slots) && Object.values(slots).some(isNumber)
+      })
+    },
     parse(saved: Snapshot) {
       for (const side of sides) {
         each(this[side], (_, i) => {
@@ -124,18 +141,50 @@ export const useStar = defineStore('star', {
       if (this[opponent[pos]].type !== type && this[pos].type !== type) {
         this[pos].summoned[index]![type] = true
         this[pos].type = type
+        this[pos].summoner = index
         if (element[type] === bane[this[opponent[pos]].type ?? type]) {
-          this[opponent[pos]].type = undefined
+          this.breakStar(opponent[pos])
         }
       }
+    },
+    breakStar(pos: opponent) {
+      this[pos].type = undefined
+      this[pos].summoner = undefined
+    },
+    clearSummoned(pos: opponent, index: number, type: element) {
+      const summoned = this[pos].summoned[index]
+      if (summoned) summoned[type] = false
+    },
+    canRestore(saved: Snapshot) {
+      return sides.some((side) => {
+        const star = saved[side]
+        return isRecord(star) && (isElement(star.type) || isRecord(star.summoned))
+      })
     },
     parse(saved: Snapshot) {
       const { count } = usePeople()
       for (const side of sides) {
         const star = saved[side]
         if (!isRecord(star)) continue
-        this[side].type = isElement(star.type) ? star.type : undefined
-        this[side].summoned = starSlots(count, star.summoned)
+
+        const type = isElement(star.type) ? star.type : undefined
+        const summoned = starSlots(count, star.summoned)
+        const index = star.summoner
+        const summoner =
+          isNumber(index) && Number.isInteger(index) && index >= 0 && index < count
+            ? index
+            : undefined
+
+        this[side].type = type
+        this[side].summoned = summoned
+        this[side].summoner =
+          type === undefined
+            ? undefined
+            : (summoner ??
+              Math.max(
+                0,
+                summoned.findIndex((row) => row[type]),
+              ))
       }
     },
   },
@@ -146,8 +195,11 @@ export const useField = defineStore('field', {
     field: null as element | null,
   }),
   actions: {
+    canRestore(saved: Snapshot) {
+      return isField(saved.field)
+    },
     parse(saved: Snapshot) {
-      if (saved.field === null || isElement(saved.field)) this.field = saved.field
+      if (isField(saved.field)) this.field = saved.field
     },
   },
 })
@@ -196,6 +248,18 @@ export const useSpirit = defineStore('spirit', {
       const spirit = this[pos][index]!
       const skill = spiritSkills[spirit.type][skillIndex]
       if (skill && spirit.point >= skill.cost) spirit.point -= skill.cost
+    },
+    canRestore(saved: Snapshot) {
+      return sides.some((side) => {
+        const slots = saved[side]
+        return (
+          isRecord(slots) &&
+          Object.values(slots).some(
+            (entry) =>
+              isRecord(entry) && (isElement(entry.type) || isNumber(entry.point)),
+          )
+        )
+      })
     },
     parse(saved: Snapshot) {
       for (const side of sides) {

@@ -1,4 +1,4 @@
-use rsc::{parse, tokenize, Interpreter};
+use rsc::{Interpreter, parse, tokenize};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]

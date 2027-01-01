@@ -25,6 +25,7 @@ describe('rules stores', () => {
 
     star.toggle('enemy' as opponent, 0, element.fire)
     expect(star.enemy.type).toBe(element.fire)
+    expect(star.enemy.summoner).toBe(0)
     expect(star.enemy.summoned[0]![element.fire]).toBe(true)
 
     star.toggle('friend' as opponent, 0, element.fire)
@@ -40,6 +41,22 @@ describe('rules stores', () => {
 
     expect(star.friend.type).toBe(element.water)
     expect(star.enemy.type).toBeUndefined()
+    expect(star.enemy.summoner).toBeUndefined()
+  })
+
+  it('restores the summoning slot from current and older star saves', () => {
+    const star = useStar()
+    star.parse({
+      enemy: { type: element.fire, summoned: [[], [false, true]] },
+      friend: { type: element.earth, summoner: 1, summoned: [[], []] },
+    })
+
+    expect(star.enemy.summoner).toBe(1)
+    expect(star.friend.summoner).toBe(1)
+    star.breakStar('enemy' as opponent)
+    expect(star.enemy.type).toBeUndefined()
+    expect(star.enemy.summoner).toBeUndefined()
+    expect(star.enemy.summoned[1]![element.fire]).toBe(true)
   })
 
   it('useSpirit.parse should keep point clamped and reactive after parse', () => {
@@ -146,6 +163,7 @@ describe('rules stores', () => {
     spirit.undo()
 
     expect(shield.enemy).toMatchObject({ 0: 25, 1: 0, 2: 0 })
+    expect(star.enemy.summoner).toBe(1)
     expect(star.enemy.summoned).toHaveLength(3)
     expect(star.enemy.summoned[1]![element.fire]).toBe(true)
     expect(star.enemy.summoned[2]).toEqual([false, false, false, false, false])

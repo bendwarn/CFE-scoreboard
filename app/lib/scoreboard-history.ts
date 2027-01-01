@@ -1,5 +1,12 @@
 import type { PiniaPluginContext } from 'pinia'
 
+type Snapshot = Record<string, unknown>
+type HistoryRecord = { snapshot: string; timestamp: number }
+
+function isSnapshot(value: unknown): value is Snapshot {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 declare module 'pinia' {
   export interface PiniaCustomProperties {
     canRedo: ComputedRef<boolean>
@@ -17,12 +24,35 @@ export function scoreboardHistory(
   { parse, stringify }: typeof import('flatted'),
   persist: boolean,
 ) {
-  const safeParse = <T>(text: string, fallback: T): T => {
+  if (typeof store.parse !== 'function') return
+
+  function readSnapshot(text: string): Snapshot | undefined {
     try {
-      return parse(text) as T
+      const value: unknown = parse(text)
+      if (isSnapshot(value)) return value
     } catch {
-      return fallback
+      return undefined
     }
+  }
+
+  function readHistory(entries: unknown): HistoryRecord[] {
+    if (!Array.isArray(entries)) return []
+    return entries.filter((entry: unknown): entry is HistoryRecord => {
+      if (
+        !isSnapshot(entry) ||
+        typeof entry.snapshot !== 'string' ||
+        typeof entry.timestamp !== 'number' ||
+        !Number.isFinite(entry.timestamp)
+      ) {
+        return false
+      }
+
+      const snapshot = readSnapshot(entry.snapshot)
+      if (!snapshot) return false
+      return typeof store.canRestore === 'function'
+        ? store.canRestore(snapshot)
+        : Object.keys(snapshot).some((key) => Object.hasOwn(store.$state, key))
+    })
   }
 
   const history = useRefHistory(ref(store.$state), {
@@ -31,61 +61,38 @@ export function scoreboardHistory(
     parse(text) {
       history.batch((cancel) => {
         cancel()
-        const snapshot = safeParse<Record<string, unknown> | null>(text, null)
-        if (snapshot && typeof snapshot === 'object') {
-          store.parse(snapshot)
-        }
+        const snapshot = readSnapshot(text)
+        if (snapshot) store.parse(snapshot)
       })
       return store.$state
     },
   })
   if (persist) {
-    useLocalStorage(
-      store.$id,
-      reactivePick(history, 'source', 'undoStack', 'redoStack'),
-      {
-        serializer: {
-          read: (text) => safeParse(text, {}),
-          write: stringify,
-        },
-        mergeDefaults(depositObj, rawInit) {
-          if (!depositObj || typeof depositObj !== 'object') {
-            return rawInit
-          }
-
-          const source =
-            'source' in depositObj &&
-            depositObj.source &&
-            typeof depositObj.source === 'object'
-              ? depositObj.source
-              : null
-          if (!source) {
-            return rawInit
-          }
-
-          const undoStack =
-            'undoStack' in depositObj && Array.isArray(depositObj.undoStack)
-              ? depositObj.undoStack
-              : []
-          const redoStack =
-            'redoStack' in depositObj && Array.isArray(depositObj.redoStack)
-              ? depositObj.redoStack
-              : []
-
-          history.batch((cancel) => {
-            cancel()
-            store.parse(source)
-            history.last.value = markRaw({
-              snapshot: stringify(store.$state),
-              timestamp: Date.now(),
+    const saved = reactivePick(history, 'source', 'undoStack', 'redoStack')
+    useLocalStorage(store.$id, saved, {
+      // Read the stores together on startup. The team size determines other stores' slots.
+      listenToStorageChanges: false,
+      serializer: {
+        read(text) {
+          const payload = readSnapshot(text)
+          if (payload && isSnapshot(payload.source)) {
+            const source = payload.source
+            history.batch((cancel) => {
+              cancel()
+              store.parse(source)
+              history.last.value = markRaw({
+                snapshot: stringify(store.$state),
+                timestamp: Date.now(),
+              })
+              history.undoStack.value = readHistory(payload.undoStack)
+              history.redoStack.value = readHistory(payload.redoStack)
             })
-            history.undoStack.value = undoStack
-            history.redoStack.value = redoStack
-          })
-          return rawInit
+          }
+          return saved
         },
+        write: stringify,
       },
-    )
+    })
   }
   const { canRedo, canUndo, redo, undo } = history
   return {

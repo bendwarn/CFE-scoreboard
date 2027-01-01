@@ -4,8 +4,11 @@ import { element, opponent, useStar } from '../app/composables/rules'
 
 const star = useStar()
 const selectStar = definePlay(async ({ canvas, user, expect }) => {
-  await user.click(canvas.querySelectorAll('.icon-star')[1]!)
+  await user.click(canvas.getByRole('button', { name: '火行星辰' }))
   expect(star.enemy.type).toBe(element.fire)
+  await user.click(canvas.getByRole('button', { name: '破星，火行隊伍星辰' }))
+  expect(star.enemy.type).toBe(undefined)
+  expect(star.enemy.summoned[0]![element.fire]).toBe(true)
 })
 </script>
 

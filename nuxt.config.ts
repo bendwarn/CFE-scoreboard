@@ -74,6 +74,7 @@ export default defineNuxtConfig({
     },
   },
   ssr: false,
+  spaLoadingTemplate: false,
   css: ['~/assets/icons.css'],
   runtimeConfig: {
     public: {

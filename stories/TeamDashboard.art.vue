@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import TeamDashboard from '../app/components/TeamDashboard.vue'
 import { opponent, useShield } from '../app/composables/rules'
+import type { ScoreRequest } from '../app/lib/score-calculation'
 
 const shield = useShield()
-let request: { initial: number; category: string; send: (value: string) => void }
-const record = (initial: number, category: string, send: (value: string) => void) => {
-  request = { initial, category, send }
+let request: ScoreRequest
+const record = (value: ScoreRequest) => {
+  request = value
 }
 const healthProgress = definePlay(async ({ canvas, user, expect, waitFor }) => {
   const hp = canvas.querySelector('.hp')!
@@ -17,9 +18,8 @@ const healthProgress = definePlay(async ({ canvas, user, expect, waitFor }) => {
   try {
     expect(width()).toBe(100)
     await user.click(hp)
-    expect(request.initial).toBe(250)
-    expect(request.category).toBe('hp')
-    request.send('125')
+    expect(request.input).toEqual({ initial: 250, category: 'hp' })
+    request.apply({ kind: 'total', points: 125 })
     await waitFor(() => expect(width()).toBe(50), { timeout: 15_000 })
     expect(widths.some((value) => value > 50 && value < 100)).toBe(true)
     expect(hp).toHaveTextContent('125')
@@ -29,16 +29,14 @@ const healthProgress = definePlay(async ({ canvas, user, expect, waitFor }) => {
 })
 const invalidHealthResult = definePlay(async ({ canvas, user, expect, waitFor }) => {
   await user.click(canvas.querySelector('.hp')!)
-  expect(request.initial).toBe(250)
-  expect(request.category).toBe('hp')
-  request.send('abc')
+  expect(request.input).toEqual({ initial: 250, category: 'hp' })
+  request.apply({ kind: 'total', points: NaN })
   await waitFor(() => expect(canvas.getByText('計算結果為 NaN')).toBeVisible())
 })
 const updateShield = definePlay(async ({ canvas, user, expect, waitFor }) => {
   await user.click(canvas.querySelector('.shield')!)
-  expect(request.initial).toBe(0)
-  expect(request.category).toBe('sp')
-  request.send('77')
+  expect(request.input).toEqual({ initial: 0, category: 'shield' })
+  request.apply({ kind: 'total', points: 77 })
   await waitFor(() => expect(shield.enemy[0]).toBe(77))
 })
 </script>

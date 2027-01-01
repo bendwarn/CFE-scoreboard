@@ -1,7 +1,7 @@
 <template>
   <Title>CFE scoreboard</Title>
   <NuxtPwaManifest />
-  <LazyGameScoreboard :build-version="buildVersion" />
+  <GameScoreboard :build-version="buildVersion" />
   <aside
     aria-live="polite"
     class="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-10vh items-center justify-center lg:bottom-20 lg:h-auto"

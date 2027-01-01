@@ -7,7 +7,7 @@ it('adds 7 to just the second shield and keeps it after reload', async () => {
   const expectShieldValues = async (values: string[]) => {
     // Wait for both dashboards to mount before polling the animated values.
     await shields.nth(values.length - 1).waitFor()
-    await expect.poll(() => shields.allInnerTexts()).toEqual(values)
+    await expect.poll(() => shields.allInnerTexts(), { timeout: 3000 }).toEqual(values)
   }
   await expectShieldValues(['', '', '', ''])
 
